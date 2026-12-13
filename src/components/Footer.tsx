@@ -146,6 +146,15 @@ export function Footer() {
             >
               Terms &amp; Conditions
             </Link>
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(new CustomEvent("open-cookie-banner"))
+              }
+              className="text-[var(--color-ivory)]/65 hover:text-[var(--color-gold)] transition-colors cursor-pointer"
+            >
+              Cookie Settings
+            </button>
           </div>
         </div>
       </div>

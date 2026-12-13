@@ -5,6 +5,7 @@ import "@fontsource/manrope/600.css";
 import "@fontsource/manrope/700.css";
 import "@fontsource/manrope/800.css";
 import { ContentProtection } from "@/components/ContentProtection";
+import { CookieBanner } from "@/components/CookieBanner";
 import { IntroSplash } from "@/components/IntroSplash";
 import { ScrollReset } from "@/components/ScrollReset";
 import "./globals.css";
@@ -27,6 +28,7 @@ export default function RootLayout({
         <ScrollReset />
         <IntroSplash />
         {children}
+        <CookieBanner />
       </body>
     </html>
   );
