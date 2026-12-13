@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
@@ -91,7 +92,7 @@ export function Navbar() {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-4 lg:gap-7"
+            className="hidden md:flex items-center gap-3.5 lg:gap-6"
           >
             {[
               { label: "Domains", id: "domains" },
@@ -109,7 +110,7 @@ export function Navbar() {
                     e.preventDefault();
                     scrollToSection(item.id);
                   }}
-                  className={`group relative py-1 font-sans text-[13px] tracking-[0.02em] transition-colors ${isActive
+                  className={`group relative py-1 font-sans text-[12.5px] lg:text-[13px] tracking-[0.02em] whitespace-nowrap transition-colors ${isActive
                     ? "text-[var(--color-ivory)] font-semibold"
                     : "font-medium text-[var(--color-ivory)]/72 hover:text-[var(--color-ivory)]"
                     }`}
@@ -122,13 +123,21 @@ export function Navbar() {
                 </a>
               );
             })}
+
+            <Link
+              href="/craft-lab"
+              className="group relative py-1 font-sans text-[12.5px] lg:text-[13px] font-medium tracking-[0.02em] whitespace-nowrap text-[var(--color-ivory)]/72 hover:text-[var(--color-ivory)] transition-colors"
+            >
+              Craft Lab
+              <span className="absolute left-0 bottom-0 h-[1.5px] w-0 bg-[var(--color-gold)] transition-all duration-300 group-hover:w-full" />
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => openContactDrawer("Creative × Technology")}
-              className="btn-trapezium cta-arrow-trigger hidden md:inline-flex items-center justify-center gap-2 bg-[var(--color-gold)] px-6 lg:px-7 py-2.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-charcoal)] transition-colors duration-300 hover:bg-[var(--color-ivory)] cursor-pointer whitespace-nowrap"
+              className="btn-trapezium cta-arrow-trigger hidden md:inline-flex items-center justify-center gap-2 bg-[var(--color-gold)] px-5 lg:px-7 py-2.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-charcoal)] transition-colors duration-300 hover:bg-[var(--color-ivory)] cursor-pointer whitespace-nowrap"
             >
               <span>Let&apos;s Talk</span>
               <ArrowUpRight className="cta-arrow-icon h-3.5 w-3.5 flex-shrink-0" />
@@ -219,6 +228,16 @@ export function Navbar() {
                       </button>
                     );
                   })}
+
+                  <Link
+                    href="/craft-lab"
+                    onClick={() => setMobileOpen(false)}
+                    className="group flex w-full items-center py-3 text-left transition-colors cursor-pointer"
+                  >
+                    <span className="font-sans text-[15px] font-medium text-[var(--color-ivory)]/88 group-hover:text-[var(--color-gold)] transition-colors">
+                      Craft Lab
+                    </span>
+                  </Link>
                 </nav>
 
                 <div className="mt-4 pt-4 border-t border-[var(--color-ivory)]/14 space-y-3">

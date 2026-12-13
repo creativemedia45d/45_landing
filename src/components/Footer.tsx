@@ -74,6 +74,14 @@ export function Footer() {
                   </a>
                 </li>
               ))}
+              <li>
+                <Link
+                  href="/craft-lab"
+                  className="text-[var(--color-ivory)]/75 hover:text-[var(--color-gold)] transition-colors"
+                >
+                  Craft Lab
+                </Link>
+              </li>
             </ul>
           </div>
 
