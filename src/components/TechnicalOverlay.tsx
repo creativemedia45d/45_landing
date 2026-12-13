@@ -120,6 +120,52 @@ export function BrushHighlightStroke({
   );
 }
 
+export function NavPaintStroke({
+  active = false,
+  className = "",
+}: {
+  active?: boolean;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 180 42"
+      preserveAspectRatio="none"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`pointer-events-none select-none transition-transform duration-300 ${className}`}
+      aria-hidden="true"
+    >
+      <path
+        d="M8 12C34 8 78 6 126 7C152 8 168 10 175 13L167 19L176 24L165 29L172 34C144 37 96 38 48 37C24 36 10 35 4 36L11 28L3 23L12 18L8 12Z"
+        fillOpacity="0.94"
+        className={`transition-colors duration-300 ${
+          active
+            ? "fill-[var(--color-gold)]"
+            : "fill-[var(--color-charcoal)] group-hover:fill-[var(--color-gold)]"
+        }`}
+      />
+      <path
+        d="M16 17C50 12 100 11 146 13C159 14 166 15 169 17L161 22L166 27C136 30 88 31 42 30C24 30 14 28 9 28L15 22L9 19L16 17Z"
+        fillOpacity="0.55"
+        className={`transition-colors duration-300 ${
+          active
+            ? "fill-[#C8A763]"
+            : "fill-[#252830] group-hover:fill-[#C8A763]"
+        }`}
+      />
+      <path
+        d="M12 36C48 34 96 34 144 35C158 35 167 34 173 33L168 36C142 38 92 39 44 39C24 39 12 39 7 38L12 36Z"
+        className={`transition-all duration-300 ${
+          active
+            ? "fill-[var(--color-charcoal)] opacity-25"
+            : "fill-[var(--color-gold)] opacity-45 group-hover:opacity-0"
+        }`}
+      />
+    </svg>
+  );
+}
+
 export function MeasurementTickBar({
   className = "",
   variant = "dark",

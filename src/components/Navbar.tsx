@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { BrandMark } from "./TechnicalOverlay";
+import { BrandMark, NavPaintStroke } from "./TechnicalOverlay";
 import { useSite } from "./AnimationProvider";
 
 export function Navbar() {
@@ -13,7 +13,6 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState("hero");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -31,9 +30,6 @@ export function Navbar() {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 36);
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(maxScroll > 0 ? Math.min(1, Math.max(0, y / maxScroll)) : 0);
 
       for (let i = sectionIds.length - 1; i >= 0; i--) {
         const el = document.getElementById(sectionIds[i]);
@@ -68,13 +64,20 @@ export function Navbar() {
     }
   };
 
+  const navLinkClass = (isActive: boolean) =>
+    `group relative inline-flex items-center px-2.5 lg:px-3.5 py-1.5 font-sans text-[12px] lg:text-[13px] tracking-[0.02em] whitespace-nowrap transition-colors duration-300 ${
+      isActive
+        ? "font-semibold text-[var(--color-charcoal)]"
+        : "font-medium text-[var(--color-ivory)] hover:text-[var(--color-charcoal)]"
+    }`;
+
   return (
     <>
       <header
         data-hero-nav
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 bg-[#14161A] border-b border-[var(--color-ivory)]/12 ${scrolled
-          ? "py-3 shadow-[0_10px_30px_rgba(0,0,0,0.32)]"
-          : "py-3.5"
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${scrolled
+          ? "bg-[var(--color-ivory)]/92 backdrop-blur-md py-3.5 shadow-[0_6px_24px_rgba(23,24,27,0.06)]"
+          : "bg-transparent py-5"
           }`}
       >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 sm:px-6 md:px-10 lg:px-14">
@@ -87,12 +90,12 @@ export function Navbar() {
             aria-label="45 degrees home"
             className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)]"
           >
-            <BrandMark inverted />
+            <BrandMark />
           </a>
 
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-3.5 lg:gap-6"
+            className="hidden md:flex items-center gap-1.5 lg:gap-3"
           >
             {[
               { label: "Domains", id: "domains" },
@@ -101,7 +104,7 @@ export function Navbar() {
               { label: "About", id: "about" },
               { label: "FAQs", id: "faq" },
             ].map((item) => {
-              const isActive = activeSection === item.id;
+              const isActive = pathname === "/" && activeSection === item.id;
               return (
                 <a
                   key={item.id}
@@ -110,26 +113,26 @@ export function Navbar() {
                     e.preventDefault();
                     scrollToSection(item.id);
                   }}
-                  className={`group relative py-1 font-sans text-[12.5px] lg:text-[13px] tracking-[0.02em] whitespace-nowrap transition-colors ${isActive
-                    ? "text-[var(--color-ivory)] font-semibold"
-                    : "font-medium text-[var(--color-ivory)]/72 hover:text-[var(--color-ivory)]"
-                    }`}
+                  className={navLinkClass(isActive)}
                 >
-                  {item.label}
-                  <span
-                    className={`absolute left-0 bottom-0 h-[1.5px] bg-[var(--color-gold)] transition-all duration-300 ${isActive ? "w-full" : "w-0 group-hover:w-full"
-                      }`}
+                  <NavPaintStroke
+                    active={isActive}
+                    className="absolute -inset-x-1 -inset-y-0.5 z-0 h-[calc(100%+4px)] w-[calc(100%+8px)]"
                   />
+                  <span className="relative z-10">{item.label}</span>
                 </a>
               );
             })}
 
             <Link
               href="/craft-lab"
-              className="group relative py-1 font-sans text-[12.5px] lg:text-[13px] font-medium tracking-[0.02em] whitespace-nowrap text-[var(--color-ivory)]/72 hover:text-[var(--color-ivory)] transition-colors"
+              className={navLinkClass(pathname === "/craft-lab")}
             >
-              Craft Lab
-              <span className="absolute left-0 bottom-0 h-[1.5px] w-0 bg-[var(--color-gold)] transition-all duration-300 group-hover:w-full" />
+              <NavPaintStroke
+                active={pathname === "/craft-lab"}
+                className="absolute -inset-x-1 -inset-y-0.5 z-0 h-[calc(100%+4px)] w-[calc(100%+8px)]"
+              />
+              <span className="relative z-10">Craft Lab</span>
             </Link>
           </nav>
 
@@ -137,7 +140,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => openContactDrawer("Creative × Technology")}
-              className="btn-trapezium cta-arrow-trigger hidden md:inline-flex items-center justify-center gap-2 bg-[var(--color-gold)] px-5 lg:px-7 py-2.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-charcoal)] transition-colors duration-300 hover:bg-[var(--color-ivory)] cursor-pointer whitespace-nowrap"
+              className="btn-trapezium cta-arrow-trigger hidden md:inline-flex items-center justify-center gap-2 bg-[var(--color-charcoal)] px-5 lg:px-7 py-2.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-ivory)] transition-colors duration-300 hover:bg-[var(--color-gold)] hover:text-[var(--color-charcoal)] cursor-pointer whitespace-nowrap"
             >
               <span>Let&apos;s Talk</span>
               <ArrowUpRight className="cta-arrow-icon h-3.5 w-3.5 flex-shrink-0" />
@@ -148,21 +151,12 @@ export function Navbar() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
-              className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-lg text-[var(--color-ivory)] hover:text-[var(--color-gold)] transition-colors cursor-pointer"
+              className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-lg text-[var(--color-charcoal)] hover:text-[var(--color-gold)] transition-colors cursor-pointer"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
           </div>
         </div>
-
-        <div
-          className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] bg-[var(--color-gold)] origin-left transition-transform duration-150 ease-out"
-          style={{
-            transform: `scaleX(${scrollProgress})`,
-            opacity: scrolled ? 1 : 0,
-          }}
-          aria-hidden="true"
-        />
       </header>
 
       <AnimatePresence>
