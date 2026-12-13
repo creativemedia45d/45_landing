@@ -224,7 +224,7 @@ function StudioReelPlayer({ reducedMotion }: { reducedMotion: boolean }) {
               type="button"
               onClick={() => setPlaying((prev) => !prev)}
               aria-label={playing ? "Pause studio reel" : "Play studio reel"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-ivory)]/28 bg-[#0E1014]/75 backdrop-blur-md text-[var(--color-ivory)] hover:border-[var(--color-gold)] hover:bg-[var(--color-gold)] hover:text-[var(--color-charcoal)] transition-colors cursor-pointer flex-shrink-0"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#0E1014]/75 backdrop-blur-md text-[var(--color-ivory)] hover:bg-[var(--color-gold)] hover:text-[var(--color-charcoal)] transition-colors cursor-pointer flex-shrink-0"
             >
               {playing ? (
                 <Pause className="h-4 w-4" />

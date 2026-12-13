@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { type DomainItem } from "@/data/siteData";
+import { type DomainItem, type DomainServiceDetail } from "@/data/siteData";
 import { AnimationProvider, useSite } from "./AnimationProvider";
 import { BackButton } from "./BackButton";
 import { Footer } from "./Footer";
@@ -194,57 +194,118 @@ function DomainDetailContent({ domain }: { domain: DomainItem }) {
 
             <div className="space-y-3">
               {domain.serviceDetails.map((service, idx) => (
-                <div
+                <DomainServiceRow
                   key={service.title}
-                  className="group relative rounded-xl overflow-hidden border border-[var(--color-charcoal)]/14 bg-[var(--color-ivory)]/72 backdrop-blur-sm py-6 sm:py-7 px-5 sm:px-7 transition-all duration-300 hover:bg-[var(--color-ivory)] hover:border-[var(--color-charcoal)]/28"
-                >
-                  <span
-                    className={`pointer-events-none absolute left-0 top-0 bottom-0 w-[3px] scale-y-0 origin-top transition-transform duration-300 group-hover:scale-y-100 ${
-                      isCreative ? "bg-[var(--color-gold)]" : "bg-[var(--color-technology)]"
-                    }`}
-                    aria-hidden="true"
-                  />
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start lg:items-center">
-                    <div className="lg:col-span-5 flex items-baseline gap-5">
-                      <span
-                        className={`font-mono text-xs font-medium tracking-[0.12em] ${
-                          isCreative ? "text-[#8A6D32]" : "text-[var(--color-technology)]"
-                        }`}
-                      >
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <h3 className="font-display text-lg sm:text-xl font-semibold uppercase tracking-[-0.015em] text-[var(--color-charcoal)]">
-                        {service.title}
-                      </h3>
-                    </div>
-
-                    <div className="lg:col-span-5">
-                      <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--color-ink)]/85">
-                        {service.summary}
-                      </p>
-                    </div>
-
-                    <div className="lg:col-span-2 lg:text-right">
-                      <span
-                        className={`inline-block font-mono text-xs tracking-[0.04em] ${
-                          isCreative
-                            ? "text-[var(--color-charcoal)]/70"
-                            : "text-[var(--color-technology)]"
-                        }`}
-                      >
-                        {service.focus}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                  service={service}
+                  index={idx}
+                  isCreative={isCreative}
+                />
               ))}
             </div>
+
+            {domain.upcomingServiceDetails &&
+              domain.upcomingServiceDetails.length > 0 && (
+                <div className="mt-16 border-t border-[var(--color-charcoal)]/14 pt-14">
+                  <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                    <div>
+                      <div className="mb-4 flex items-center gap-3">
+                        <CrosshairMarker variant="gold" size={14} />
+                        <span className="font-mono text-xs tracking-[0.12em] text-[var(--color-charcoal)]/75">
+                          Coming Soon
+                        </span>
+                      </div>
+                      <h2 className="font-display font-bold uppercase text-[var(--color-charcoal)] tracking-[-0.025em] leading-[0.98] text-[clamp(1.5rem,2.4vw,2.15rem)]">
+                        UPCOMING SERVICES
+                      </h2>
+                    </div>
+
+                    <span className="font-mono text-xs tracking-[0.08em] text-[var(--color-charcoal)]/70">
+                      {String(domain.upcomingServiceDetails.length).padStart(2, "0")} Upcoming Services
+                    </span>
+                  </div>
+
+                  <div className="space-y-3">
+                    {domain.upcomingServiceDetails.map((service, idx) => (
+                      <DomainServiceRow
+                        key={service.title}
+                        service={service}
+                        index={idx}
+                        isCreative={isCreative}
+                        upcoming
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
           </div>
         </section>
       </main>
 
       <Footer />
       <InteractiveModals />
+    </div>
+  );
+}
+
+function DomainServiceRow({
+  service,
+  index,
+  isCreative,
+  upcoming = false,
+}: {
+  service: DomainServiceDetail;
+  index: number;
+  isCreative: boolean;
+  upcoming?: boolean;
+}) {
+  return (
+    <div
+      className={`group relative rounded-xl overflow-hidden border backdrop-blur-sm py-6 sm:py-7 px-5 sm:px-7 transition-all duration-300 ${
+        upcoming
+          ? "border-dashed border-[var(--color-charcoal)]/22 bg-[var(--color-ivory)]/48 hover:bg-[var(--color-ivory)]/80 hover:border-[var(--color-gold)]/60"
+          : "border-[var(--color-charcoal)]/14 bg-[var(--color-ivory)]/72 hover:bg-[var(--color-ivory)] hover:border-[var(--color-charcoal)]/28"
+      }`}
+    >
+      <span
+        className={`pointer-events-none absolute left-0 top-0 bottom-0 w-[3px] scale-y-0 origin-top transition-transform duration-300 group-hover:scale-y-100 ${
+          isCreative ? "bg-[var(--color-gold)]" : "bg-[var(--color-technology)]"
+        }`}
+        aria-hidden="true"
+      />
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-8 items-start lg:items-center">
+        <div className="lg:col-span-5 flex items-baseline gap-5">
+          <span
+            className={`font-mono text-xs font-medium tracking-[0.12em] ${
+              isCreative ? "text-[#8A6D32]" : "text-[var(--color-technology)]"
+            }`}
+          >
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <h3 className="font-display text-lg sm:text-xl font-semibold uppercase tracking-[-0.015em] text-[var(--color-charcoal)]">
+            {service.title}
+          </h3>
+        </div>
+
+        <div className="lg:col-span-5">
+          <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--color-ink)]/85">
+            {service.summary}
+          </p>
+        </div>
+
+        <div className="lg:col-span-2 lg:text-right">
+          <span
+            className={`inline-block font-mono text-xs tracking-[0.04em] ${
+              upcoming
+                ? "rounded-full border border-[var(--color-gold)]/55 bg-[var(--color-gold)]/14 px-3 py-1 text-[#7D6129] font-medium"
+                : isCreative
+                  ? "text-[var(--color-charcoal)]/70"
+                  : "text-[var(--color-technology)]"
+            }`}
+          >
+            {service.focus}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

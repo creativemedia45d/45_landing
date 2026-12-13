@@ -19,6 +19,7 @@ export interface DomainItem {
   accentColor: string;
   services: string[];
   serviceDetails: DomainServiceDetail[];
+  upcomingServiceDetails?: DomainServiceDetail[];
   philosophyNote: string;
 }
 
@@ -64,10 +65,8 @@ export const DOMAINS: DomainItem[] = [
     services: [
       "Professional video editing",
       "Video post-production",
-      "Cinematic video production",
       "Brand and product films",
       "Short-form content",
-      "Motion graphics and visual effects",
       "Creative visual storytelling",
     ],
     serviceDetails: [
@@ -82,11 +81,6 @@ export const DOMAINS: DomainItem[] = [
         focus: "Finishing & Grade",
       },
       {
-        title: "Cinematic video production",
-        summary: "Full-scale direction, lighting architecture, and camera production crafted with cinema optics.",
-        focus: "Production",
-      },
-      {
         title: "Brand and product films",
         summary: "Flagship launch films and product reveals designed to articulate positioning and elevate perception.",
         focus: "Flagship Media",
@@ -97,14 +91,21 @@ export const DOMAINS: DomainItem[] = [
         focus: "Campaign Systems",
       },
       {
-        title: "Motion graphics and visual effects",
-        summary: "Typographic telemetry, 2D/3D design systems, and seamless VFX compositing integrated into live footage.",
-        focus: "Motion & VFX",
-      },
-      {
         title: "Creative visual storytelling",
         summary: "Concept development, visual treatments, and art direction turning abstract brand goals into memorable imagery.",
         focus: "Visual Direction",
+      },
+    ],
+    upcomingServiceDetails: [
+      {
+        title: "Cinematic video production",
+        summary: "Full-scale direction, lighting setup, and camera production crafted with cinema lenses.",
+        focus: "Upcoming",
+      },
+      {
+        title: "Motion graphics and visual effects",
+        summary: "Clean animated titles, 2D/3D motion elements, and visual effects blended smoothly into live footage.",
+        focus: "Upcoming",
       },
     ],
     philosophyNote:

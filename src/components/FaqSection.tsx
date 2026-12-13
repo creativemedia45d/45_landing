@@ -89,12 +89,12 @@ export function FaqSection() {
                     </div>
 
                     <span
-                      className={`mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md border transition-all duration-300 ${isOpen
-                        ? "border-[var(--color-gold)] bg-[var(--color-gold)] text-[var(--color-charcoal)] rotate-45"
-                        : "border-[var(--color-charcoal)]/25 text-[var(--color-charcoal)] group-hover:border-[var(--color-charcoal)]"
+                      className={`mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center transition-all duration-300 ${isOpen
+                        ? "text-[#8A6D32] rotate-45"
+                        : "text-[var(--color-charcoal)]/70 group-hover:text-[var(--color-charcoal)]"
                         }`}
                     >
-                      <Plus className="h-3.5 w-3.5" />
+                      <Plus className="h-4 w-4" />
                     </span>
                   </button>
 

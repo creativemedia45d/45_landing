@@ -216,7 +216,7 @@ export function DomainSection() {
                       {domain.index} / {isCreative ? "Creative Media" : "Technology Solutions"}
                     </span>
 
-                    <span className="inline-flex items-center justify-center rounded-full border border-[var(--color-ivory)]/20 bg-[#14161A]/55 backdrop-blur-md p-2">
+                    <span className="inline-flex items-center justify-center rounded-full bg-[#14161A]/55 backdrop-blur-md p-2">
                       <CrosshairMarker variant="light" size={14} />
                     </span>
                   </div>

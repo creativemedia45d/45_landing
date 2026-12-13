@@ -47,6 +47,14 @@ export function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
   const scrollToSection = (id: string) => {
     setMobileOpen(false);
     if (pathname !== "/") {
@@ -116,14 +124,14 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => openContactDrawer("Creative × Technology")}
-              className="btn-trapezium cta-arrow-trigger hidden sm:inline-flex items-center gap-2 bg-[var(--color-gold)] px-5 lg:px-7 py-2.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-charcoal)] transition-colors duration-300 hover:bg-[var(--color-ivory)] cursor-pointer"
+              className="btn-trapezium cta-arrow-trigger hidden md:inline-flex items-center justify-center gap-2 bg-[var(--color-gold)] px-6 lg:px-7 py-2.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-charcoal)] transition-colors duration-300 hover:bg-[var(--color-ivory)] cursor-pointer whitespace-nowrap"
             >
               <span>Let&apos;s Talk</span>
-              <ArrowUpRight className="cta-arrow-icon h-3.5 w-3.5" />
+              <ArrowUpRight className="cta-arrow-icon h-3.5 w-3.5 flex-shrink-0" />
             </button>
 
             <button
@@ -131,7 +139,7 @@ export function Navbar() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
-              className="inline-flex md:hidden items-center justify-center rounded-lg border border-[var(--color-ivory)]/25 p-2 text-[var(--color-ivory)] hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] transition-colors cursor-pointer"
+              className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-lg text-[var(--color-ivory)] hover:text-[var(--color-gold)] transition-colors cursor-pointer"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -151,65 +159,93 @@ export function Navbar() {
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, x: "100%" }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: "100%" }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-50 flex flex-col justify-between bg-[var(--color-ink)] text-[var(--color-ivory)] p-6 md:hidden"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm md:hidden"
           >
-            <div className="flex items-center justify-between border-b border-[var(--color-ivory)]/15 pb-4">
-              <BrandMark inverted />
-              <button
-                type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close navigation menu"
-                className="rounded-lg border border-[var(--color-ivory)]/25 p-2 text-[var(--color-ivory)] cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <div className="my-auto flex flex-col gap-5 py-8">
-              {[
-                { label: "Domains", id: "domains", index: "01" },
-                { label: "Selected Work", id: "work", index: "02" },
-                { label: "Our Approach", id: "approach", index: "03" },
-                { label: "About 45°", id: "about", index: "04" },
-                { label: "FAQs", id: "faq", index: "05" },
-                { label: "Let's Connect", id: "contact", index: "06" },
-              ].map((link) => (
+            <motion.div
+              initial={{ opacity: 0, x: "100%" }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: "100%" }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="flex h-full w-[78vw] max-w-[300px] flex-col overflow-y-auto overscroll-contain rounded-l-2xl border-l border-[var(--color-ivory)]/14 bg-[#14161A] text-[var(--color-ivory)] shadow-[-20px_0_60px_rgba(0,0,0,0.6)]"
+            >
+              <div className="flex items-center justify-between border-b border-[var(--color-ivory)]/12 px-5 py-3">
+                <BrandMark inverted />
                 <button
-                  key={link.id}
                   type="button"
-                  onClick={() => scrollToSection(link.id)}
-                  className="flex items-baseline justify-between border-b border-[var(--color-ivory)]/10 pb-3 text-left group cursor-pointer"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--color-ivory)]/80 hover:text-[var(--color-gold)] transition-colors cursor-pointer"
                 >
-                  <span className="font-display text-2xl font-semibold tracking-tight group-hover:text-[var(--color-gold)] transition-colors">
-                    {link.label}
-                  </span>
-                  <span className="font-mono text-xs text-[var(--color-gold)]">
-                    {link.index}
-                  </span>
+                  <X className="h-5 w-5" />
                 </button>
-              ))}
-            </div>
+              </div>
 
-            <div className="space-y-4 border-t border-[var(--color-ivory)]/15 pt-5">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  openContactDrawer("Creative × Technology");
-                }}
-                className="w-full flex items-center justify-center gap-2 rounded-lg bg-[var(--color-gold)] px-7 py-3.5 font-mono text-xs font-semibold tracking-[0.2em] uppercase text-[var(--color-charcoal)] hover:bg-[var(--color-ivory)] transition-colors cursor-pointer"
-              >
-                <span>Start a Conversation</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </button>
-              <p className="font-mono text-xs tracking-[0.06em] text-[var(--color-ivory)]/60 text-center">
-                Creative Media × Technology Solutions
-              </p>
-            </div>
+              <div className="px-5 pt-3 pb-6">
+                <nav
+                  aria-label="Mobile navigation"
+                  className="divide-y divide-[var(--color-ivory)]/8"
+                >
+                  {[
+                    { label: "Domains", id: "domains" },
+                    { label: "Selected Work", id: "work" },
+                    { label: "Our Approach", id: "approach" },
+                    { label: "About 45°", id: "about" },
+                    { label: "FAQs", id: "faq" },
+                    { label: "Let's Connect", id: "contact" },
+                  ].map((link) => {
+                    const isActive = activeSection === link.id;
+                    return (
+                      <button
+                        key={link.id}
+                        type="button"
+                        onClick={() => scrollToSection(link.id)}
+                        className="group flex w-full items-center py-3 text-left transition-colors cursor-pointer"
+                      >
+                        <span
+                          className={`font-sans text-[15px] transition-colors ${
+                            isActive
+                              ? "font-semibold text-[var(--color-gold)]"
+                              : "font-medium text-[var(--color-ivory)]/88 group-hover:text-[var(--color-gold)]"
+                          }`}
+                        >
+                          {link.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </nav>
+
+                <div className="mt-4 pt-4 border-t border-[var(--color-ivory)]/14 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      openContactDrawer("Creative × Technology");
+                    }}
+                    className="cta-arrow-trigger w-full flex items-center justify-center gap-2 rounded-lg bg-[var(--color-gold)] px-4 py-3 font-sans text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-charcoal)] hover:bg-[var(--color-ivory)] transition-colors cursor-pointer"
+                  >
+                    <span>Start a Conversation</span>
+                    <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
+                  </button>
+
+                  <div className="pt-0.5 text-center font-mono text-[11px] text-[var(--color-ivory)]/55">
+                    <a
+                      href="mailto:creativemedia45d@gmail.com"
+                      className="block truncate normal-case text-[var(--color-ivory)]/75 hover:text-[var(--color-gold)] transition-colors"
+                    >
+                      creativemedia45d@gmail.com
+                    </a>
+                    <span className="mt-1 block">45° Studio</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

@@ -339,17 +339,17 @@ export function SelectedWorkSection() {
               type="button"
               onClick={() => scrollRail("prev")}
               aria-label="Scroll previous projects"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-charcoal)]/20 text-[var(--color-charcoal)]/75 hover:border-[var(--color-charcoal)] hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-charcoal)]/75 hover:bg-[var(--color-charcoal)]/8 hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => scrollRail("next")}
               aria-label="Scroll next projects"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-charcoal)]/20 text-[var(--color-charcoal)]/75 hover:border-[var(--color-charcoal)] hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-charcoal)]/75 hover:bg-[var(--color-charcoal)]/8 hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
             >
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         </div>

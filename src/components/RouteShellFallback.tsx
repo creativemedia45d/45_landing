@@ -28,10 +28,10 @@ export function RouteShellFallback({
           <Link
             href={backHref}
             aria-label={backLabel}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border ${
+            className={`inline-flex h-9 w-9 items-center justify-center rounded-lg ${
               isDark
-                ? "border-[var(--color-ivory)]/20 text-[var(--color-ivory)]/80"
-                : "border-[var(--color-charcoal)]/20 text-[var(--color-charcoal)]/80"
+                ? "text-[var(--color-ivory)]/80"
+                : "text-[var(--color-charcoal)]/80"
             }`}
           >
             <ArrowLeft className="h-4 w-4" />

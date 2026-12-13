@@ -262,13 +262,13 @@ export function IntersectionSection() {
                     </div>
 
                     <span
-                      className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md border transition-all duration-300 ${
+                      className={`flex h-7 w-7 flex-shrink-0 items-center justify-center transition-all duration-300 ${
                         isOpen
-                          ? "border-[var(--color-gold)] bg-[var(--color-gold)] text-[var(--color-charcoal)] rotate-45"
-                          : "border-[var(--color-charcoal)]/25 text-[var(--color-charcoal)]"
+                          ? "text-[var(--color-gold)] rotate-45"
+                          : "text-[var(--color-charcoal)]/70"
                       }`}
                     >
-                      <Plus className="h-3.5 w-3.5" />
+                      <Plus className="h-4 w-4" />
                     </span>
                   </button>
 

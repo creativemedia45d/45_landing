@@ -216,7 +216,7 @@ export function InteractiveModals() {
                     type="button"
                     onClick={handleCloseApproach}
                     aria-label="Close approach showcase"
-                    className="rounded-lg border border-[var(--color-ivory)]/25 bg-[var(--color-ink)]/55 backdrop-blur-sm p-1.5 text-[var(--color-ivory)]/85 hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] transition-colors cursor-pointer"
+                    className="rounded-lg bg-[var(--color-ink)]/55 backdrop-blur-sm p-1.5 text-[var(--color-ivory)]/85 hover:text-[var(--color-gold)] transition-colors cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -338,7 +338,7 @@ export function InteractiveModals() {
                     type="button"
                     onClick={closeDomainDrawer}
                     aria-label="Close domain modal"
-                    className="rounded-lg border border-[var(--color-charcoal)]/25 p-2 hover:border-[var(--color-charcoal)] hover:bg-[var(--color-charcoal)] hover:text-[var(--color-ivory)] transition-colors cursor-pointer"
+                    className="rounded-lg p-2 text-[var(--color-charcoal)]/70 hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -526,7 +526,7 @@ export function InteractiveModals() {
                         type="button"
                         onClick={handleCloseContact}
                         aria-label="Close inquiry modal"
-                        className="md:hidden rounded-lg border border-[var(--color-ivory)]/25 p-2 text-[var(--color-ivory)] hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] transition-colors cursor-pointer"
+                        className="md:hidden rounded-lg p-2 text-[var(--color-ivory)]/80 hover:text-[var(--color-gold)] transition-colors cursor-pointer"
                       >
                         <X className="h-4 w-4" />
                       </button>
@@ -572,7 +572,7 @@ export function InteractiveModals() {
                       type="button"
                       onClick={copyStudioEmail}
                       aria-label="Copy studio email"
-                      className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md border border-[var(--color-ivory)]/20 text-[var(--color-ivory)]/75 hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] transition-colors cursor-pointer"
+                      className="inline-flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-md text-[var(--color-ivory)]/75 hover:text-[var(--color-gold)] transition-colors cursor-pointer"
                     >
                       {emailCopied ? (
                         <Check className="h-3.5 w-3.5 text-[var(--color-gold)]" />
@@ -589,7 +589,7 @@ export function InteractiveModals() {
                       type="button"
                       onClick={handleCloseContact}
                       aria-label="Close inquiry modal"
-                      className="rounded-lg border border-[var(--color-charcoal)]/20 p-2 text-[var(--color-charcoal)]/75 hover:border-[var(--color-charcoal)] hover:bg-[var(--color-charcoal)] hover:text-[var(--color-ivory)] transition-colors cursor-pointer"
+                      className="rounded-lg p-2 text-[var(--color-charcoal)]/70 hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
                     >
                       <X className="h-4 w-4" />
                     </button>
