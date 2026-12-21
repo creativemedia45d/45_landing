@@ -1,5 +1,6 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { notFound } from "next/navigation";
 import { PROJECTS } from "@/data/siteData";
 import { ProjectDetailPage } from "@/components/ProjectDetailPage";
@@ -19,10 +20,11 @@ export async function generateMetadata({
   if (!project) {
     return { title: "45°" };
   }
-  return {
-    title: `${project.title} — 45°`,
-    description: project.description,
-  };
+  return pageMetadata(
+    `/work/${project.id}`,
+    `${project.title} (Concept Project) — 45°`,
+    project.description
+  );
 }
 
 async function WorkRouteContent({

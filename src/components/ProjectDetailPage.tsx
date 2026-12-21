@@ -2,8 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import {
   DOMAINS,
   PROJECTS,
@@ -13,6 +12,7 @@ import { AnimationProvider } from "./AnimationProvider";
 import { BackButton } from "./BackButton";
 import { Footer } from "./Footer";
 import { PrimaryCta } from "./PrimaryCta";
+import { ProjectBreadcrumb, ProjectCaseStudySections } from "./ProjectCaseStudy";
 import { InteractiveModals } from "./InteractiveModals";
 
 function ProjectDetailContent({ project }: { project: ProjectItem }) {
@@ -64,6 +64,8 @@ function ProjectDetailContent({ project }: { project: ProjectItem }) {
               </div>
             </div>
 
+            <ProjectBreadcrumb project={project} />
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
               <div className="lg:col-span-6">
                 <p className="font-mono text-xs tracking-[0.06em] text-[var(--color-gold-bright)] mb-3">
@@ -102,17 +104,7 @@ function ProjectDetailContent({ project }: { project: ProjectItem }) {
                 </div>
 
                 <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <PrimaryCta topic={project.category} />
-
-                  <Link
-                    href={`/domains/${matchedDomain.slug}`}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-ivory)]/25 bg-white/[0.03] px-6 py-3.5 font-sans text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-ivory)] hover:border-[var(--color-gold)] hover:text-[var(--color-gold)] transition-colors"
-                  >
-                    <span>
-                      Explore {isCreative ? "Creative Media" : "Technology"}
-                    </span>
-                    <ArrowUpRight className="h-3.5 w-3.5" />
-                  </Link>
+                  <PrimaryCta topic={`Similar to: ${project.title.split(" — ")[0]}`} />
                 </div>
               </div>
 
@@ -171,6 +163,8 @@ function ProjectDetailContent({ project }: { project: ProjectItem }) {
             </div>
           </div>
         </section>
+
+        <ProjectCaseStudySections project={project} />
       </main>
 
       <Footer />

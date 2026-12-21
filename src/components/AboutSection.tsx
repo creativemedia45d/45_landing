@@ -7,7 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { BrushHighlightStroke, CrosshairMarker } from "./TechnicalOverlay";
-import { secondaryLinkClass } from "./PrimaryCta";
+import { secondaryLinkClass } from "./ctaStyles";
 import { useSite } from "./AnimationProvider";
 
 export function AboutSection() {

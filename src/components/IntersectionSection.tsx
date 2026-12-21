@@ -10,7 +10,7 @@ import {
   type IntersectionTrack,
 } from "@/data/siteData";
 import { CrosshairMarker } from "./TechnicalOverlay";
-import { primaryCtaClass, PRIMARY_CTA_LABEL } from "./PrimaryCta";
+import { primaryCtaClass, PRIMARY_CTA_LABEL } from "./ctaStyles";
 import { useSite } from "./AnimationProvider";
 
 function IntersectionTrackLayers({

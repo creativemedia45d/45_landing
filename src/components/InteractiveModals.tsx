@@ -9,6 +9,19 @@ import { CrosshairMarker } from "./TechnicalOverlay";
 import { PrimaryCta } from "./PrimaryCta";
 import { useSite } from "./AnimationProvider";
 
+const TIMELINE_OPTIONS = [
+  "Not sure yet",
+  "As soon as possible",
+  "Within 1 month",
+  "1–3 months",
+  "3+ months",
+];
+
+const fieldLabel =
+  "block font-mono text-xs font-medium tracking-[0.04em] text-[var(--color-charcoal)]/80 mb-1.5";
+const fieldInput =
+  "w-full rounded-lg border border-[var(--color-charcoal)]/18 bg-white/80 px-4 py-2.5 text-sm text-[var(--color-charcoal)] placeholder:text-[var(--color-charcoal)]/40 focus:border-[var(--color-gold)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-gold)]/20 transition-all";
+
 export function InteractiveModals() {
   const {
     approachModalOpen,
@@ -28,6 +41,9 @@ export function InteractiveModals() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [brief, setBrief] = useState("");
+  const [company, setCompany] = useState("");
+  const [budget, setBudget] = useState("");
+  const [timeline, setTimeline] = useState(TIMELINE_OPTIONS[0]);
   const [submitted, setSubmitted] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const [briefCopied, setBriefCopied] = useState(false);
@@ -47,16 +63,27 @@ export function InteractiveModals() {
     window.setTimeout(() => setEmailCopied(false), 2000);
   };
 
+  const inquirySummary = () =>
+    [
+      `Name: ${name}`,
+      `Email: ${email}`,
+      `Company: ${company || "(not given)"}`,
+      `Service: ${effectiveTopic}`,
+      `Budget: ${budget || "(not given)"}`,
+      `Timeline: ${timeline}`,
+      "",
+      "Project details:",
+      brief || "(No details provided)",
+    ].join("\n");
+
   const buildMailtoHref = () => {
     const subject = encodeURIComponent(`Project Inquiry — ${effectiveTopic}`);
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\nDirection: ${effectiveTopic}\n\nProject Overview:\n${brief || "(No details provided)"}`
-    );
+    const body = encodeURIComponent(inquirySummary());
     return `mailto:${studioEmail}?subject=${subject}&body=${body}`;
   };
 
   const copySubmittedBrief = () => {
-    const text = `Name: ${name}\nEmail: ${email}\nDirection: ${effectiveTopic}\nProject Overview: ${brief}`;
+    const text = inquirySummary();
     navigator.clipboard?.writeText(text);
     setBriefCopied(true);
     window.setTimeout(() => setBriefCopied(false), 2000);
@@ -628,6 +655,9 @@ export function InteractiveModals() {
                             setName("");
                             setEmail("");
                             setBrief("");
+                            setCompany("");
+                            setBudget("");
+                            setTimeline(TIMELINE_OPTIONS[0]);
                             handleCloseContact();
                           }}
                           className="px-3 py-2 text-xs font-medium text-[var(--color-charcoal)]/65 hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
@@ -705,6 +735,53 @@ export function InteractiveModals() {
                         </div>
                       </div>
 
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label htmlFor="inquiry-company" className={fieldLabel}>
+                            Company <span className="text-[var(--color-charcoal)]/50">(optional)</span>
+                          </label>
+                          <input
+                            id="inquiry-company"
+                            type="text"
+                            value={company}
+                            onChange={(e) => setCompany(e.target.value)}
+                            placeholder="Company name"
+                            autoComplete="organization"
+                            className={fieldInput}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="inquiry-budget" className={fieldLabel}>
+                            Budget <span className="text-[var(--color-charcoal)]/50">(optional)</span>
+                          </label>
+                          <input
+                            id="inquiry-budget"
+                            type="text"
+                            value={budget}
+                            onChange={(e) => setBudget(e.target.value)}
+                            placeholder="A rough range"
+                            className={fieldInput}
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="inquiry-timeline" className={fieldLabel}>
+                            Timeline
+                          </label>
+                          <select
+                            id="inquiry-timeline"
+                            value={timeline}
+                            onChange={(e) => setTimeline(e.target.value)}
+                            className={fieldInput}
+                          >
+                            {TIMELINE_OPTIONS.map((t) => (
+                              <option key={t} value={t}>
+                                {t}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
                       <div>
                         <label
                           htmlFor="inquiry-brief"
@@ -717,7 +794,7 @@ export function InteractiveModals() {
                           rows={4}
                           value={brief}
                           onChange={(e) => setBrief(e.target.value)}
-                          placeholder="Tell us about your film, website, app, timeline, or goals..."
+                          placeholder="What do you want to make, and what should it achieve?"
                           className="w-full rounded-lg border border-[var(--color-charcoal)]/18 bg-white/80 px-4 py-3 text-sm text-[var(--color-charcoal)] placeholder:text-[var(--color-charcoal)]/40 focus:border-[var(--color-gold)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--color-gold)]/20 transition-all resize-none"
                         />
                       </div>

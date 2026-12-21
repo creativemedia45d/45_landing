@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { CraftLabPage } from "@/components/CraftLabPage";
 
-export const metadata: Metadata = {
-  title: "Craft Lab — 45° Studio",
-  description:
-    "Explore hands-on previews of 45° video editing, live color comparison, custom motion, and project mixing.",
-};
+export const metadata: Metadata = pageMetadata(
+  "/craft-lab",
+  "Craft Lab — 45° Studio",
+  "Hands-on previews of 45° video editing, live colour comparison, custom motion and project mixing."
+);
 
 export default function CraftLabRoute() {
   return <CraftLabPage />;

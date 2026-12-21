@@ -6,12 +6,13 @@ import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { BrandMark } from "./TechnicalOverlay";
-import { PrimaryCta, PRIMARY_CTA_LABEL } from "./PrimaryCta";
+import { PrimaryCta } from "./PrimaryCta";
+import { PRIMARY_CTA_LABEL } from "./ctaStyles";
 import { useSite } from "./AnimationProvider";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Domains", href: "/domains" },
+  { label: "Services", href: "/services" },
   { label: "Selected Work", href: "/work" },
   { label: "About", href: "/about" },
 ];

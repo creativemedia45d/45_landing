@@ -22,6 +22,9 @@ export function Footer() {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
+      // Record the hash so on-page state keyed to it (e.g. the Services tabs) updates too.
+      window.history.replaceState(null, "", `#${id}`);
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
     }
   };
 
@@ -59,7 +62,7 @@ export function Footer() {
             <ul className="space-y-2 font-mono text-xs tracking-[0.04em]">
               {[
                 { label: "Home", href: "/" },
-                { label: "Domains", href: "/domains" },
+                { label: "Services", href: "/services" },
                 { label: "Selected Work", href: "/work" },
                 { label: "About", href: "/about" },
               ].map((link) => (
@@ -86,13 +89,21 @@ export function Footer() {
               </p>
               <div className="space-y-2.5">
                 <Link
-                  href="/domains/creative-media"
+                  href="/services#creative-media"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goTo("/services#creative-media");
+                  }}
                   className="block font-mono text-xs tracking-[0.04em] text-[var(--color-ivory)]/75 hover:text-[var(--color-gold)] transition-colors"
                 >
                   01 / Creative Media &rarr;
                 </Link>
                 <Link
-                  href="/domains/technology-solutions"
+                  href="/services#technology-solutions"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    goTo("/services#technology-solutions");
+                  }}
                   className="block font-mono text-xs tracking-[0.04em] text-[var(--color-ivory)]/75 hover:text-[var(--color-gold)] transition-colors"
                 >
                   02 / Technology Solutions &rarr;

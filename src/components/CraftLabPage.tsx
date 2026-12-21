@@ -21,7 +21,7 @@ import { AnimationProvider, useSite } from "./AnimationProvider";
 import { BackButton } from "./BackButton";
 import { Footer } from "./Footer";
 import { InteractiveModals } from "./InteractiveModals";
-import { primaryCtaClass, PRIMARY_CTA_LABEL } from "./PrimaryCta";
+import { primaryCtaClass, PRIMARY_CTA_LABEL } from "./ctaStyles";
 import { CrosshairMarker } from "./TechnicalOverlay";
 
 const EDIT_SHOTS = [

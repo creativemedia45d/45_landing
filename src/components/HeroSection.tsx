@@ -3,13 +3,12 @@
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
-import { Play } from "lucide-react";
 import { BrushHighlightStroke, CrosshairMarker } from "./TechnicalOverlay";
 import { PrimaryCta } from "./PrimaryCta";
 import { useSite } from "./AnimationProvider";
 
 export function HeroSection() {
-  const { prefersReducedMotion, openApproachModal } = useSite();
+  const { prefersReducedMotion } = useSite();
   const sectionRef = useRef<HTMLElement>(null);
   const layer1Ref = useRef<HTMLDivElement>(null);
   const layer2Ref = useRef<HTMLDivElement>(null);
@@ -78,8 +77,12 @@ export function HeroSection() {
           "[data-hero-fade]",
           { y: 16, opacity: 0 },
           { y: 0, opacity: 1, duration: 0.6, stagger: 0.07 },
-          "-=0.65"
+          // Start with the headline rather than after the image panels.
+          0.7
         );
+
+      // Keep the entrance short so the message and buttons are readable quickly.
+      tl.timeScale(1.6);
     }, section);
 
     const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
@@ -345,63 +348,34 @@ export function HeroSection() {
                 />
               </div>
 
-              <h1 className="relative z-10 font-display font-extrabold uppercase text-[var(--color-charcoal)] tracking-[-0.03em] leading-[0.95] text-[clamp(1.85rem,8.4vw,3.1rem)] lg:text-[clamp(2.35rem,4.5vw,4.25rem)]">
+              <h1 className="relative z-10 font-display font-extrabold uppercase text-[var(--color-charcoal)] tracking-[-0.03em] leading-[1.02] text-[clamp(1.6rem,7vw,2.4rem)] lg:text-[clamp(1.75rem,2.45vw,2.6rem)]">
                 <span className="block overflow-hidden pb-1">
-                  <span data-hero-line className="block">
-                    IDEAS NEED
+                  <span data-hero-line className="block text-balance">
+                    VISUALS THAT SPEAK.
                   </span>
                 </span>
                 <span className="block overflow-hidden pb-1">
-                  <span data-hero-line className="block">
-                    THE RIGHT
-                  </span>
-                </span>
-                <span className="block overflow-hidden pb-1">
-                  <span data-hero-line className="block">
-                    TRAJECTORY
+                  <span data-hero-line className="block text-balance">
+                    TECHNOLOGY THAT DELIVERS.
                   </span>
                 </span>
               </h1>
             </div>
 
-            <div data-hero-fade className="mt-6 lg:mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <div data-hero-fade className="relative z-10 mt-5 lg:mt-7 max-w-lg">
+              <p className="font-display text-lg sm:text-xl font-semibold leading-snug text-[var(--color-charcoal)]">
+                We create what people notice and build what businesses need.
+              </p>
+              <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[var(--color-charcoal)]/75">
+                From brand identities, visual campaigns and video production to websites, web
+                applications, mobile app development and custom business software, 45° empowers
+                growing businesses and individual content creators with creative and technical
+                solutions to stand out, connect and grow.
+              </p>
+            </div>
+
+            <div data-hero-fade className="mt-6 lg:mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
               <PrimaryCta />
-              <button
-                type="button"
-                onClick={openApproachModal}
-                aria-label="Watch our approach"
-                className="group relative flex items-center gap-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)] cursor-pointer"
-              >
-                <span className="relative flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center">
-                  <svg
-                    className="absolute inset-0 h-full w-full animate-[spin_18s_linear_infinite] group-hover:scale-105 transition-transform duration-500"
-                    viewBox="0 0 64 64"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <circle
-                      cx="32"
-                      cy="32"
-                      r="30"
-                      stroke="#17181B"
-                      strokeOpacity="0.28"
-                      strokeWidth="1"
-                      strokeDasharray="4 4"
-                    />
-                    <circle cx="32" cy="2" r="2.2" fill="#B69553" />
-                  </svg>
-
-                  <span className="relative flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border border-[var(--color-charcoal)]/80 bg-[var(--color-charcoal)] text-[var(--color-ivory)] transition-all duration-300 group-hover:bg-[var(--color-gold)] group-hover:border-[var(--color-gold)] group-hover:text-[var(--color-charcoal)]">
-                    <Play className="h-3.5 w-3.5 fill-current translate-x-[1px]" />
-                  </span>
-                </span>
-
-                <span className="flex flex-col">
-                  <span className="font-sans text-xs font-bold tracking-[0.16em] uppercase text-[var(--color-charcoal)] group-hover:text-[var(--color-gold)] transition-colors">
-                    WATCH OUR APPROACH
-                  </span>
-                </span>
-              </button>
             </div>
           </div>
 

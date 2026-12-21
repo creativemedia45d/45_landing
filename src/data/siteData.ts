@@ -353,42 +353,56 @@ export const INTERSECTION_TRACKS: IntersectionTrack[] = [
   },
 ];
 
+// REVIEW: timelines, revisions, ownership and support wording should match the
+// studio's real policies before launch.
 export const FAQ_ITEMS: FaqItem[] = [
   {
     index: "01",
-    question: "Can we work with 45° for only Creative Media or only Technology Solutions?",
+    question: "What exactly can we hire 45° for?",
     answer:
-      "Yes. While many projects combine both, clients often work with 45° just for video production, editing, and post-production—or only for websites, web apps, and custom software.",
+      "Creative Media: video editing, post-production (colour grading, sound design and mixing), brand and product films, and short-form social content. Technology Solutions: business websites, landing pages, custom web applications, business software and integrations. On-location video shoots and motion graphics/VFX are coming soon.",
   },
   {
     index: "02",
-    question: "What is the benefit of combining Creative Media and Technology under one roof?",
+    question: "Can we hire you for only video or only software?",
     answer:
-      "When video, motion design, and software are made by one team, nothing gets lost between separate agencies. The look, timing, and feel stay connected from start to finish.",
+      "Yes. Many clients work with us for just one of them. Combining both is optional; it helps most when your video and your website or product need to tell the same story.",
   },
   {
     index: "03",
-    question: "How do you build custom software and business digital solutions?",
+    question: "How long does a project take?",
     answer:
-      "We do not force one-size-fits-all templates onto unique businesses. In Study and Shape, we learn how your team works and what your users need before building custom web apps or software.",
+      "It depends on the scope. As a guide, an edit or a short-form content package usually takes 1–4 weeks, a website 4–12 weeks, and custom software is delivered in phases over several months. Your proposal confirms the timeline before work starts.",
   },
   {
     index: "04",
-    question: "What does your video editing and post-production service include?",
+    question: "How is pricing worked out?",
     answer:
-      "We handle everything from raw footage editing and pacing to color work, sound mixing, motion graphics, visual effects, and ready-to-post short videos—either on their own or as part of a full shoot.",
+      "Every project is quoted individually. The price depends on what needs to be made, how many versions or pages, footage length or software complexity, integrations and your deadline. You receive a written proposal with scope, timeline and price before anything begins.",
   },
   {
     index: "05",
-    question: "How do projects move through Study, Shape, Create, and Deliver?",
+    question: "Who owns the final files and code?",
     answer:
-      "Every project follows four simple steps: studying your problem and goals, shaping a clear creative and tech plan, creating the media or software together, and testing everything closely before launch.",
+      "Ownership and hand-over are agreed in writing in your proposal, so you know in advance exactly which final files, project files and source code you will receive.",
   },
   {
     index: "06",
-    question: "What should we prepare before starting a conversation?",
+    question: "How many revisions are included?",
     answer:
-      "Just a quick note about what you want to make, your main goal, and your timeline is enough. Even if your plan is still rough, our first step is helping you find the right path.",
+      "Each proposal states the number of revision rounds included. You also review the plan at the Shape stage and work-in-progress during Create, so changes happen early, when they are easiest to make.",
+  },
+  {
+    index: "07",
+    question: "Do you offer support after launch?",
+    answer:
+      "Yes. We can stay on for website updates, maintenance and regular content through an ongoing support arrangement, agreed separately from the main project.",
+  },
+  {
+    index: "08",
+    question: "What should we prepare before getting in touch?",
+    answer:
+      "A short note is enough: what you want to make, your main goal, your timeline and a rough budget if you have one. If your plan is still rough, our first step is helping you shape it.",
   },
 ];
 

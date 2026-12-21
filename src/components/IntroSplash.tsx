@@ -1,36 +1,54 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 
+import { INTRO_SEEN_KEY } from "@/lib/intro";
+
+/**
+ * Logo splash shown once per browser session. It is skipped on later page
+ * loads and for visitors who prefer reduced motion, so it never delays content
+ * more than once. The inline script in layout.tsx (INTRO_SKIP_SCRIPT) hides it
+ * before first paint in those cases, avoiding a flash.
+ */
+const noopSubscribe = () => () => {};
+
+function shouldSkipIntro() {
+  return document.documentElement.classList.contains("intro-seen");
+}
+
 export function IntroSplash() {
-  const [visible, setVisible] = useState(true);
+  const skip = useSyncExternalStore(noopSubscribe, shouldSkipIntro, () => false);
+  const [done, setDone] = useState(false);
+  const visible = !skip && !done;
 
   useEffect(() => {
+    if (skip) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const timer = window.setTimeout(() => {
-      setVisible(false);
-    }, 2000);
+      try {
+        window.sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+      } catch {
+        // Storage blocked: the splash will simply show again next load.
+      }
+      document.body.style.overflow = previousOverflow;
+      setDone(true);
+    }, 1600);
 
     return () => {
       window.clearTimeout(timer);
       document.body.style.overflow = previousOverflow;
     };
-  }, []);
-
-  useEffect(() => {
-    if (!visible) {
-      document.body.style.overflow = "";
-    }
-  }, [visible]);
+  }, [skip]);
 
   return (
     <AnimatePresence>
       {visible && (
         <motion.div
+          data-intro-splash
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -52,7 +70,7 @@ export function IntroSplash() {
             >
               <Image
                 src="/images/45deg_logo_editable_inkscape.png"
-                alt="45° Creative Media Technology"
+                alt=""
                 width={1492}
                 height={708}
                 priority

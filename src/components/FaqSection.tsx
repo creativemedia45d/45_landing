@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Plus } from "lucide-react";
 import { FAQ_ITEMS } from "@/data/siteData";
 import { CrosshairMarker } from "./TechnicalOverlay";
@@ -41,7 +40,7 @@ export function FaqSection() {
             </h2>
 
             <p className="mt-6 max-w-sm text-sm sm:text-base leading-relaxed text-[var(--color-ink)]/82">
-              Practical clarity on how we scope creative production, custom software, and combined trajectories.
+              Straight answers about services, timelines, pricing, ownership and support.
             </p>
 
             <div className="mt-8 border-t border-[var(--color-charcoal)]/15 pt-6 max-w-sm">
@@ -62,8 +61,10 @@ export function FaqSection() {
                 >
                   <button
                     type="button"
+                    id={`faq-question-${item.index}`}
                     onClick={() => toggleItem(item.index)}
                     aria-expanded={isOpen}
+                    aria-controls={`faq-answer-${item.index}`}
                     className="group w-full py-6 sm:py-7 flex items-start justify-between gap-5 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)]"
                   >
                     <div className="flex items-baseline gap-4 sm:gap-6">
@@ -90,21 +91,22 @@ export function FaqSection() {
                     </span>
                   </button>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <p className="pb-7 pl-9 sm:pl-12 pr-4 text-sm sm:text-base leading-relaxed text-[var(--color-ink)]/82">
-                          {item.answer}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  {/* Answers stay in the page (for search engines and find-in-page) and expand with a CSS transition. */}
+                  <div
+                    id={`faq-answer-${item.index}`}
+                    role="region"
+                    aria-labelledby={`faq-question-${item.index}`}
+                    inert={!isOpen}
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="pb-7 pl-9 sm:pl-12 pr-4 text-sm sm:text-base leading-relaxed text-[var(--color-ink)]/82">
+                        {item.answer}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               );
             })}

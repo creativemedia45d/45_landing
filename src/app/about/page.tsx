@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { AnimationProvider } from "@/components/AnimationProvider";
 import { Navbar } from "@/components/Navbar";
 import { AboutSection } from "@/components/AboutSection";
 import { Footer } from "@/components/Footer";
 import { InteractiveModals } from "@/components/InteractiveModals";
 
-export const metadata: Metadata = {
-  title: "About 45° — Studio",
-  description:
-    "45° combines studied decisions, deliberate execution, visual storytelling, and software engineering.",
-};
+export const metadata: Metadata = pageMetadata(
+  "/about",
+  "About 45° — Creative Media & Technology Studio",
+  "Who 45° is and how our creative media and technology teams work together on films, websites and software."
+);
 
 export default function AboutPage() {
   return (

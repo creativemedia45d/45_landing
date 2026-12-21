@@ -6,11 +6,22 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, History, Search, X } from "lucide-react";
 import { PROJECTS } from "@/data/siteData";
+import { PROJECT_CASE_STUDIES } from "@/data/projectCaseStudies";
+
+const isConcept = (id: string) => PROJECT_CASE_STUDIES[id]?.kind !== "client";
+const HAS_CONCEPTS = PROJECTS.some((p) => isConcept(p.id));
 import { CrosshairMarker } from "./TechnicalOverlay";
 import { useSite, type WorkFilter } from "./AnimationProvider";
+import { PrimaryCta } from "./PrimaryCta";
 import { handleTiltLeave, handleTiltMove } from "@/lib/tilt3d";
+import {
+  clearRecentProjects,
+  getSavedWorkFilter,
+  saveWorkFilter,
+  useRecentProjects,
+} from "@/lib/recentProjects";
 
 const FILTERS: Array<{ value: WorkFilter; label: string }> = [
   { value: "ALL", label: "All Work" },
@@ -29,11 +40,38 @@ export function SelectedWorkSection() {
   const railRef = useRef<HTMLDivElement>(null);
   const dragState = useRef({ active: false, startX: 0, scrollLeft: 0, moved: false });
   const [railProgress, setRailProgress] = useState(0);
+  const [query, setQuery] = useState("");
+  const recentIds = useRecentProjects();
+
+  // Customization: restore the visitor's last chosen filter.
+  useEffect(() => {
+    const saved = getSavedWorkFilter();
+    if (saved && FILTERS.some((f) => f.value === saved)) {
+      setWorkFilter(saved as WorkFilter);
+    }
+  }, [setWorkFilter]);
 
   const filteredProjects = useMemo(() => {
-    if (workFilter === "ALL") return PROJECTS;
-    return PROJECTS.filter((p) => p.category === workFilter);
-  }, [workFilter]);
+    const q = query.trim().toLowerCase();
+    return PROJECTS.filter((p) => {
+      if (workFilter !== "ALL" && p.category !== workFilter) return false;
+      if (!q) return true;
+      const study = PROJECT_CASE_STUDIES[p.id];
+      return [p.title, p.description, p.subtitle, study?.sector ?? "", ...p.deliverables]
+        .join(" ")
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [workFilter, query]);
+
+  const recentProjects = recentIds
+    .map((id) => PROJECTS.find((p) => p.id === id))
+    .filter((p): p is (typeof PROJECTS)[number] => Boolean(p));
+
+  const resetRail = () => {
+    setRailProgress(0);
+    railRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+  };
 
   const updateRailProgress = () => {
     const rail = railRef.current;
@@ -141,8 +179,8 @@ export function SelectedWorkSection() {
                   aria-selected={active}
                   onClick={() => {
                     setWorkFilter(filter.value);
-                    setRailProgress(0);
-                    railRef.current?.scrollTo({ left: 0, behavior: "smooth" });
+                    saveWorkFilter(filter.value);
+                    resetRail();
                   }}
                   className={`relative pb-3 pt-1 inline-flex items-center whitespace-nowrap font-sans text-sm sm:text-[15px] transition-colors cursor-pointer ${
                     active
@@ -164,14 +202,57 @@ export function SelectedWorkSection() {
           </div>
         </div>
 
-        <div className="mb-6 flex items-center justify-between text-xs tracking-[0.04em] text-[var(--color-charcoal)]/60">
-          <span className="font-mono">
-            Showing {String(filteredProjects.length).padStart(2, "0")} illustrative concepts
-          </span>
-          <span className="hidden sm:inline font-mono">
-            Select any card for details
+        {HAS_CONCEPTS && (
+          <p className="mb-5 max-w-2xl border-l-2 border-[var(--color-gold)] pl-4 text-xs sm:text-sm leading-relaxed text-[var(--color-charcoal)]/75">
+            Our first client case studies are in production. Until they launch, these
+            illustrative concept projects show how we would approach similar briefs.
+          </p>
+        )}
+
+        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs tracking-[0.04em] text-[var(--color-charcoal)]/60">
+          <label className="relative w-full sm:w-72">
+            <span className="sr-only">Search projects</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--color-charcoal)]/50" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                resetRail();
+              }}
+              placeholder="Search projects or sectors"
+              className="w-full rounded-lg border border-[var(--color-charcoal)]/18 bg-white/70 py-2.5 pl-9 pr-9 font-sans text-sm text-[var(--color-charcoal)] placeholder:text-[var(--color-charcoal)]/45 focus:border-[var(--color-gold)] focus:outline-none focus:ring-2 focus:ring-[var(--color-gold)]/20"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-[var(--color-charcoal)]/55 hover:text-[var(--color-charcoal)] cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </label>
+          <span className="font-mono" aria-live="polite">
+            Showing {String(filteredProjects.length).padStart(2, "0")} concept
+            {filteredProjects.length === 1 ? "" : "s"} · Select any card for details
           </span>
         </div>
+
+        {filteredProjects.length === 0 && (
+          <div className="mb-6 rounded-xl border border-dashed border-[var(--color-charcoal)]/25 bg-white/40 p-8 text-center">
+            <p className="font-display text-lg font-semibold uppercase text-[var(--color-charcoal)]">
+              No matching projects yet
+            </p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-[var(--color-charcoal)]/70">
+              Tell us what you have in mind and we&apos;ll show you how we would approach it.
+            </p>
+            <div className="mt-5 flex justify-center">
+              <PrimaryCta topic={query ? `Project like: ${query}` : undefined} />
+            </div>
+          </div>
+        )}
 
         <div
           ref={railRef}
@@ -273,6 +354,10 @@ export function SelectedWorkSection() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-charcoal)]/80 via-transparent to-[var(--color-charcoal)]/20" />
 
+                    <span className="absolute left-3.5 top-3.5 sm:left-4 sm:top-4 rounded bg-[var(--color-charcoal)]/80 px-2 py-1 font-mono text-[10px] tracking-[0.08em] uppercase text-[var(--color-ivory)]/90 backdrop-blur-sm">
+                      {isConcept(project.id) ? "Concept project" : "Client project"}
+                    </span>
+
                     <svg
                       className="pointer-events-none absolute inset-0 h-full w-full opacity-65 group-hover:opacity-100 transition-opacity duration-300"
                       viewBox="0 0 100 133"
@@ -309,6 +394,11 @@ export function SelectedWorkSection() {
                       >
                         {isCreative ? "Creative Media" : "Technology Solutions"}
                       </span>
+                      {PROJECT_CASE_STUDIES[project.id] && (
+                        <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.04em] text-[var(--color-charcoal)]/55">
+                          {PROJECT_CASE_STUDIES[project.id].sector} · {PROJECT_CASE_STUDIES[project.id].year}
+                        </span>
+                      )}
                     </div>
 
                     <h3 className="mt-1 sm:mt-1.5 font-display text-base sm:text-xl font-semibold uppercase tracking-[-0.015em] leading-[1.15] text-[var(--color-charcoal)] group-hover:text-[var(--color-technology)] transition-colors">
@@ -327,6 +417,12 @@ export function SelectedWorkSection() {
         </div>
 
         <div className="mt-5 flex items-center justify-between gap-4 sm:gap-6">
+          <span className="hidden md:inline font-mono text-[11px] tracking-[0.05em] text-[var(--color-charcoal)]/60 whitespace-nowrap">
+            Drag, scroll or use the arrows for more
+          </span>
+          <span className="md:hidden font-mono text-[11px] tracking-[0.05em] text-[var(--color-charcoal)]/60 whitespace-nowrap">
+            Swipe for more →
+          </span>
           <div className="relative h-[2px] flex-1 bg-[var(--color-charcoal)]/15 overflow-hidden">
             <div
               className="absolute inset-y-0 left-0 bg-[var(--color-gold)] transition-all duration-150"
@@ -339,7 +435,7 @@ export function SelectedWorkSection() {
               type="button"
               onClick={() => scrollRail("prev")}
               aria-label="Scroll previous projects"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-charcoal)]/75 hover:bg-[var(--color-charcoal)]/8 hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-charcoal)]/25 text-[var(--color-charcoal)] hover:border-[var(--color-gold)] hover:bg-[var(--color-gold)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)]"
             >
               <ArrowLeft className="h-4 w-4" />
             </button>
@@ -347,11 +443,48 @@ export function SelectedWorkSection() {
               type="button"
               onClick={() => scrollRail("next")}
               aria-label="Scroll next projects"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--color-charcoal)]/75 hover:bg-[var(--color-charcoal)]/8 hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-charcoal)]/25 text-[var(--color-charcoal)] hover:border-[var(--color-gold)] hover:bg-[var(--color-gold)] transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)]"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
+        </div>
+
+        {recentProjects.length > 0 && (
+          <div className="mt-10 flex flex-wrap items-center gap-2.5">
+            <span className="mr-1 inline-flex items-center gap-2 font-mono text-xs tracking-[0.06em] text-[var(--color-charcoal)]/65">
+              <History className="h-3.5 w-3.5" />
+              Recently viewed
+            </span>
+            {recentProjects.map((p) => (
+              <Link
+                key={p.id}
+                href={`/work/${p.id}`}
+                className="rounded-md border border-[var(--color-charcoal)]/18 bg-white/60 px-3 py-1.5 text-xs font-medium text-[var(--color-charcoal)]/85 hover:border-[var(--color-gold)] hover:text-[var(--color-charcoal)] transition-colors"
+              >
+                {p.title.split(" — ")[0]}
+              </Link>
+            ))}
+            <button
+              type="button"
+              onClick={clearRecentProjects}
+              className="px-2 py-1.5 text-xs text-[var(--color-charcoal)]/55 underline underline-offset-4 hover:text-[var(--color-charcoal)] cursor-pointer"
+            >
+              Clear
+            </button>
+          </div>
+        )}
+
+        <div className="mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 rounded-2xl bg-[var(--color-charcoal)] px-6 py-6 sm:px-8 text-[var(--color-ivory)]">
+          <div>
+            <p className="font-display text-lg sm:text-xl font-bold uppercase tracking-[-0.015em]">
+              Have a project like these in mind?
+            </p>
+            <p className="mt-1 text-sm text-[var(--color-ivory)]/70">
+              Share a few details and we&apos;ll reply with a suggested approach and timeline.
+            </p>
+          </div>
+          <PrimaryCta topic="Selected Work Inquiry" className="w-full sm:w-auto flex-shrink-0" />
         </div>
       </div>
     </section>
