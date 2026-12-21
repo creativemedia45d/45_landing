@@ -21,6 +21,7 @@ import { AnimationProvider, useSite } from "./AnimationProvider";
 import { BackButton } from "./BackButton";
 import { Footer } from "./Footer";
 import { InteractiveModals } from "./InteractiveModals";
+import { primaryCtaClass, PRIMARY_CTA_LABEL } from "./PrimaryCta";
 import { CrosshairMarker } from "./TechnicalOverlay";
 
 const EDIT_SHOTS = [
@@ -734,9 +735,9 @@ function ProjectMixerShowcase({
         <button
           type="button"
           onClick={() => onStartProject(comboLabel)}
-          className="cta-arrow-trigger inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-ivory)] px-5 py-2.5 font-sans text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-charcoal)] hover:bg-[var(--color-gold)] transition-colors cursor-pointer flex-shrink-0"
+          className={`${primaryCtaClass} flex-shrink-0`}
         >
-          <span>Discuss This Project</span>
+          <span>{PRIMARY_CTA_LABEL}</span>
           <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
         </button>
       </div>

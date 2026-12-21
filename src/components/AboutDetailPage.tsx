@@ -8,11 +8,12 @@ import {
   useScroll,
   useTransform,
 } from "framer-motion";
-import { ArrowUpRight, Pause, Play } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { AnimationProvider, useSite } from "./AnimationProvider";
 import { BackButton } from "./BackButton";
 import { Footer } from "./Footer";
 import { InteractiveModals } from "./InteractiveModals";
+import { PrimaryCta } from "./PrimaryCta";
 import { CrosshairMarker } from "./TechnicalOverlay";
 
 const REEL_SCENES = [
@@ -276,7 +277,7 @@ function StudioReelPlayer({ reducedMotion }: { reducedMotion: boolean }) {
 }
 
 function AboutDetailContent() {
-  const { openContactDrawer, prefersReducedMotion } = useSite();
+  const { prefersReducedMotion } = useSite();
   const timelineRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: timelineRef,
@@ -298,7 +299,7 @@ function AboutDetailContent() {
           <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8 lg:px-10">
             <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-ivory)]/12 pb-5">
               <BackButton
-                fallbackHref="/#about"
+                fallbackHref="/about"
                 ariaLabel="Back to About 45°"
                 tone="dark"
               />
@@ -430,14 +431,7 @@ function AboutDetailContent() {
                 &ldquo;A creative risk is worthwhile when it is studied, justified, and capable of taking the work further.&rdquo;
               </p>
 
-              <button
-                type="button"
-                onClick={() => openContactDrawer("Creative × Technology")}
-                className="cta-arrow-trigger inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-gold)] text-[var(--color-charcoal)] px-7 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase hover:bg-[var(--color-ivory)] transition-colors cursor-pointer flex-shrink-0"
-              >
-                <span>Start a Conversation</span>
-                <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
-              </button>
+              <PrimaryCta className="flex-shrink-0" />
             </div>
           </div>
         </section>

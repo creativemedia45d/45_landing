@@ -2,13 +2,12 @@
 
 import React, { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { FAQ_ITEMS } from "@/data/siteData";
 import { CrosshairMarker } from "./TechnicalOverlay";
-import { useSite } from "./AnimationProvider";
+import { PrimaryCta } from "./PrimaryCta";
 
 export function FaqSection() {
-  const { openContactDrawer } = useSite();
   const [openIndex, setOpenIndex] = useState<string | null>("01");
 
   const toggleItem = (index: string) => {
@@ -49,14 +48,7 @@ export function FaqSection() {
               <p className="font-mono text-xs tracking-[0.06em] text-[var(--color-charcoal)]/65 mb-3">
                 Have a specific requirement?
               </p>
-              <button
-                type="button"
-                onClick={() => openContactDrawer("Creative × Technology")}
-                className="cta-arrow-trigger inline-flex items-center gap-2.5 rounded-lg bg-[var(--color-charcoal)] px-7 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-ivory)] hover:bg-[var(--color-gold)] hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
-              >
-                <span>Ask Directly</span>
-                <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
-              </button>
+              <PrimaryCta />
             </div>
           </div>
 

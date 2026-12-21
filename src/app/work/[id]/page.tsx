@@ -48,7 +48,7 @@ export default function WorkProjectPage({
     <Suspense
       fallback={
         <RouteShellFallback
-          backHref="/#work"
+          backHref="/work"
           backLabel="Back to Selected Work"
           tone="dark"
         />

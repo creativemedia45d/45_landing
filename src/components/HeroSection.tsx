@@ -5,6 +5,7 @@ import Image from "next/image";
 import gsap from "gsap";
 import { Play } from "lucide-react";
 import { BrushHighlightStroke, CrosshairMarker } from "./TechnicalOverlay";
+import { PrimaryCta } from "./PrimaryCta";
 import { useSite } from "./AnimationProvider";
 
 export function HeroSection() {
@@ -363,7 +364,8 @@ export function HeroSection() {
               </h1>
             </div>
 
-            <div data-hero-fade className="mt-6 lg:mt-9 flex items-center gap-5">
+            <div data-hero-fade className="mt-6 lg:mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <PrimaryCta />
               <button
                 type="button"
                 onClick={openApproachModal}

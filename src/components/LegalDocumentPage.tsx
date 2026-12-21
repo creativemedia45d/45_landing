@@ -1,12 +1,12 @@
 "use client";
 
 import React from "react";
-import { ArrowUpRight } from "lucide-react";
 import type { LegalDocument } from "@/data/legalData";
-import { AnimationProvider, useSite } from "./AnimationProvider";
+import { AnimationProvider } from "./AnimationProvider";
 import { BackButton } from "./BackButton";
 import { Footer } from "./Footer";
 import { InteractiveModals } from "./InteractiveModals";
+import { PrimaryCta } from "./PrimaryCta";
 import { CrosshairMarker } from "./TechnicalOverlay";
 
 interface LegalDocumentPageProps {
@@ -14,7 +14,6 @@ interface LegalDocumentPageProps {
 }
 
 function LegalDocumentContent({ document }: LegalDocumentPageProps) {
-  const { openContactDrawer } = useSite();
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[#0E1014] text-[var(--color-ivory)]">
@@ -90,14 +89,7 @@ function LegalDocumentContent({ document }: LegalDocumentPageProps) {
             </div>
 
             <div className="mt-8 flex justify-end">
-              <button
-                type="button"
-                onClick={() => openContactDrawer("Legal & Studio Inquiry")}
-                className="cta-arrow-trigger inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-gold)] text-[var(--color-charcoal)] px-7 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase hover:bg-[var(--color-ivory)] transition-colors cursor-pointer"
-              >
-                <span>Contact Studio</span>
-                <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
-              </button>
+              <PrimaryCta topic="Legal & Studio Inquiry" />
             </div>
           </div>
         </section>

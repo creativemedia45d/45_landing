@@ -9,13 +9,13 @@ import {
   PROJECTS,
   type ProjectItem,
 } from "@/data/siteData";
-import { AnimationProvider, useSite } from "./AnimationProvider";
+import { AnimationProvider } from "./AnimationProvider";
 import { BackButton } from "./BackButton";
 import { Footer } from "./Footer";
+import { PrimaryCta } from "./PrimaryCta";
 import { InteractiveModals } from "./InteractiveModals";
 
 function ProjectDetailContent({ project }: { project: ProjectItem }) {
-  const { openContactDrawer } = useSite();
   const isCreative = project.category === "CREATIVE MEDIA";
   const matchedDomain =
     DOMAINS.find((d) => d.label === project.category) ?? DOMAINS[0];
@@ -43,7 +43,7 @@ function ProjectDetailContent({ project }: { project: ProjectItem }) {
           <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-10 lg:px-14">
             <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-ivory)]/12 pb-5">
               <BackButton
-                fallbackHref="/#work"
+                fallbackHref="/work"
                 ariaLabel="Back to Selected Work"
                 tone="dark"
               />
@@ -102,14 +102,7 @@ function ProjectDetailContent({ project }: { project: ProjectItem }) {
                 </div>
 
                 <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={() => openContactDrawer(project.category)}
-                    className="cta-arrow-trigger inline-flex items-center gap-2.5 rounded-lg bg-[var(--color-gold)] px-7 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-charcoal)] hover:bg-[var(--color-ivory)] transition-colors cursor-pointer"
-                  >
-                    <span>Start Similar Brief</span>
-                    <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
-                  </button>
+                  <PrimaryCta topic={project.category} />
 
                   <Link
                     href={`/domains/${matchedDomain.slug}`}

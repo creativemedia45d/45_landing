@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import { CrosshairMarker } from "./TechnicalOverlay";
+import { PrimaryCta } from "./PrimaryCta";
 import { useSite } from "./AnimationProvider";
 
 export function ContactSection() {
@@ -118,14 +119,7 @@ export function ContactSection() {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-5">
-              <button
-                type="button"
-                onClick={() => openContactDrawer("Creative × Technology")}
-                className="cta-arrow-trigger w-full sm:w-auto inline-flex items-center justify-center gap-3 rounded-lg bg-[var(--color-gold)] px-8 py-4 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-charcoal)] transition-colors duration-300 hover:bg-[var(--color-ivory)] cursor-pointer"
-              >
-                <span>Start a Conversation</span>
-                <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
-              </button>
+              <PrimaryCta className="w-full sm:w-auto px-8 py-4" />
 
               <span className="inline-flex items-center gap-2 font-mono text-xs tracking-[0.04em] text-[var(--color-ivory)]/70">
                 <span className="h-2 w-2 rounded-full bg-[var(--color-gold)] animate-pulse" />

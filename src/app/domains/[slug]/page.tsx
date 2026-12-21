@@ -48,7 +48,7 @@ export default function DomainPage({
     <Suspense
       fallback={
         <RouteShellFallback
-          backHref="/#domains"
+          backHref="/domains"
           backLabel="Back to All Domains"
         />
       }

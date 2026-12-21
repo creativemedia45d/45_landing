@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Check, Copy, Mail, X } from "lucide-react";
 import { APPROACH_STAGES } from "@/data/siteData";
 import { CrosshairMarker } from "./TechnicalOverlay";
+import { PrimaryCta } from "./PrimaryCta";
 import { useSite } from "./AnimationProvider";
 
 export function InteractiveModals() {
@@ -17,7 +18,6 @@ export function InteractiveModals() {
     navigateToWorkWithFilter,
     contactDrawerOpen,
     contactDefaultTopic,
-    openContactDrawer,
     closeContactDrawer,
   } = useSite();
 
@@ -268,14 +268,7 @@ export function InteractiveModals() {
                     ))}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => openContactDrawer("Approach Inquiry")}
-                    className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-[0.14em] uppercase text-[var(--color-gold)] hover:text-[var(--color-ivory)] transition-colors cursor-pointer"
-                  >
-                    <span>Start a Project</span>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </button>
+                  <PrimaryCta topic="Approach Inquiry" />
                 </div>
               </div>
             </motion.div>
@@ -428,14 +421,7 @@ export function InteractiveModals() {
                         <span>View Related Work</span>
                         <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => openContactDrawer(activeDomain.label)}
-                        className="cta-arrow-trigger flex-1 inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-charcoal)] text-[var(--color-ivory)] px-6 py-3.5 font-mono text-xs tracking-[0.18em] uppercase hover:bg-[var(--color-gold)] hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
-                      >
-                        <span>Discuss Project</span>
-                        <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
-                      </button>
+                      <PrimaryCta topic={activeDomain.label} className="flex-1" />
                     </div>
                   </div>
                 </div>

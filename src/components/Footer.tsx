@@ -9,9 +9,14 @@ export function Footer() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const scrollTo = (id: string) => {
-    if (pathname !== "/") {
-      router.push(id === "hero" ? "/" : `/#${id}`);
+  const goTo = (href: string) => {
+    const [path, id] = href.split("#");
+    if (pathname !== path) {
+      router.push(href);
+      return;
+    }
+    if (!id) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     const el = document.getElementById(id);
@@ -53,20 +58,17 @@ export function Footer() {
             </p>
             <ul className="space-y-2 font-mono text-xs tracking-[0.04em]">
               {[
-                { label: "Domains", id: "domains" },
-                { label: "Selected Work", id: "work" },
-                { label: "45° Intersection", id: "intersection" },
-                { label: "Our Approach", id: "approach" },
-                { label: "About 45°", id: "about" },
-                { label: "Common Questions", id: "faq" },
-                { label: "Let's Connect", id: "contact" },
+                { label: "Home", href: "/" },
+                { label: "Domains", href: "/domains" },
+                { label: "Selected Work", href: "/work" },
+                { label: "About", href: "/about" },
               ].map((link) => (
-                <li key={link.id}>
+                <li key={link.href}>
                   <a
-                    href={`/#${link.id}`}
+                    href={link.href}
                     onClick={(e) => {
                       e.preventDefault();
-                      scrollTo(link.id);
+                      goTo(link.href);
                     }}
                     className="text-[var(--color-ivory)]/75 hover:text-[var(--color-gold)] transition-colors"
                   >
@@ -74,14 +76,6 @@ export function Footer() {
                   </a>
                 </li>
               ))}
-              <li>
-                <Link
-                  href="/craft-lab"
-                  className="text-[var(--color-ivory)]/75 hover:text-[var(--color-gold)] transition-colors"
-                >
-                  Craft Lab
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -102,26 +96,6 @@ export function Footer() {
                   className="block font-mono text-xs tracking-[0.04em] text-[var(--color-ivory)]/75 hover:text-[var(--color-gold)] transition-colors"
                 >
                   02 / Technology Solutions &rarr;
-                </Link>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <p className="font-mono text-[11px] tracking-[0.1em] text-[var(--color-gold)]">
-                Legal
-              </p>
-              <div className="space-y-2.5">
-                <Link
-                  href="/privacy-policy"
-                  className="block font-mono text-xs tracking-[0.04em] text-[var(--color-ivory)]/75 hover:text-[var(--color-gold)] transition-colors"
-                >
-                  Privacy Policy &rarr;
-                </Link>
-                <Link
-                  href="/terms-and-conditions"
-                  className="block font-mono text-xs tracking-[0.04em] text-[var(--color-ivory)]/75 hover:text-[var(--color-gold)] transition-colors"
-                >
-                  Terms &amp; Conditions &rarr;
                 </Link>
               </div>
             </div>

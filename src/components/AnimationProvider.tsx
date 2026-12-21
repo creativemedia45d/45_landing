@@ -9,6 +9,7 @@ import React, {
   useCallback,
   useSyncExternalStore,
 } from "react";
+import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { DomainCategory, DomainItem } from "@/data/siteData";
@@ -59,6 +60,7 @@ function getReducedMotionServerSnapshot() {
 }
 
 export function AnimationProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
   const prefersReducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -113,8 +115,10 @@ export function AnimationProvider({ children }: { children: React.ReactNode }) {
     const workEl = document.getElementById("work");
     if (workEl) {
       workEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      router.push("/work");
     }
-  }, []);
+  }, [router]);
 
   const openContactDrawer = useCallback((topic = "Creative × Technology") => {
     setContactDefaultTopic(topic);

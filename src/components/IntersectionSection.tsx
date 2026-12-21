@@ -10,6 +10,7 @@ import {
   type IntersectionTrack,
 } from "@/data/siteData";
 import { CrosshairMarker } from "./TechnicalOverlay";
+import { primaryCtaClass, PRIMARY_CTA_LABEL } from "./PrimaryCta";
 import { useSite } from "./AnimationProvider";
 
 function IntersectionTrackLayers({
@@ -91,9 +92,9 @@ function IntersectionTrackLayers({
         <button
           type="button"
           onClick={onDiscuss}
-          className="cta-arrow-trigger w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--color-gold)] px-7 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-charcoal)] hover:bg-[var(--color-ivory)] transition-colors cursor-pointer flex-shrink-0"
+          className={`${primaryCtaClass} w-full sm:w-auto flex-shrink-0`}
         >
-          <span>Discuss This Project</span>
+          <span>{PRIMARY_CTA_LABEL}</span>
           <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
         </button>
       </div>

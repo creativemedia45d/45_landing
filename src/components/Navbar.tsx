@@ -5,8 +5,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
-import { BrandMark, NavPaintStroke } from "./TechnicalOverlay";
+import { BrandMark } from "./TechnicalOverlay";
+import { PrimaryCta, PRIMARY_CTA_LABEL } from "./PrimaryCta";
 import { useSite } from "./AnimationProvider";
+
+const NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Domains", href: "/domains" },
+  { label: "Selected Work", href: "/work" },
+  { label: "About", href: "/about" },
+];
 
 export function Navbar() {
   const { openContactDrawer } = useSite();
@@ -17,16 +25,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const sectionIds = [
-      "hero",
-      "domains",
-      "work",
-      "intersection",
-      "approach",
-      "about",
-      "faq",
-      "contact",
-    ];
+    const sectionIds = ["hero", "approach", "faq", "contact"];
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 36);
@@ -64,11 +63,14 @@ export function Navbar() {
     }
   };
 
+  const isRouteActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
   const navLinkClass = (isActive: boolean) =>
-    `group relative inline-flex items-center px-2.5 lg:px-3.5 py-1.5 font-sans text-[12px] lg:text-[13px] tracking-[0.02em] whitespace-nowrap transition-colors duration-300 ${
+    `group relative inline-flex items-center px-2.5 lg:px-3.5 py-1.5 font-sans text-[14px] lg:text-[15px] tracking-[0.02em] whitespace-nowrap transition-colors duration-300 ${
       isActive
-        ? "font-semibold text-[var(--color-charcoal)]"
-        : "font-medium text-[var(--color-ivory)] hover:text-[var(--color-charcoal)]"
+        ? "font-bold text-[var(--color-charcoal)]"
+        : "font-bold text-[var(--color-charcoal)]/60 hover:text-[var(--color-charcoal)]"
     }`;
 
   return (
@@ -97,52 +99,33 @@ export function Navbar() {
             aria-label="Primary navigation"
             className="hidden md:flex items-center gap-1.5 lg:gap-3"
           >
-            {[
-              { label: "Domains", id: "domains" },
-              { label: "Selected Work", id: "work" },
-              { label: "Approach", id: "approach" },
-              { label: "About", id: "about" },
-              { label: "FAQs", id: "faq" },
-            ].map((item) => {
-              const isActive = pathname === "/" && activeSection === item.id;
+            {NAV_LINKS.map((item) => {
+              const isActive = isRouteActive(item.href);
               return (
-                <a
-                  key={item.id}
-                  href={`#${item.id}`}
+                <Link
+                  key={item.href}
+                  href={item.href}
                   onClick={(e) => {
-                    e.preventDefault();
-                    scrollToSection(item.id);
+                    if (item.href === "/" && pathname === "/") {
+                      e.preventDefault();
+                      scrollToSection("hero");
+                    }
                   }}
                   className={navLinkClass(isActive)}
                 >
-                  <NavPaintStroke
-                    active={isActive}
-                    className="absolute -inset-x-1 -inset-y-0.5 z-0 h-[calc(100%+4px)] w-[calc(100%+8px)]"
-                  />
                   <span className="relative z-10">{item.label}</span>
-                </a>
+                </Link>
               );
             })}
-
-            <Link
-              href="/craft-lab"
-              className={navLinkClass(pathname === "/craft-lab")}
-            >
-              <NavPaintStroke
-                active={pathname === "/craft-lab"}
-                className="absolute -inset-x-1 -inset-y-0.5 z-0 h-[calc(100%+4px)] w-[calc(100%+8px)]"
-              />
-              <span className="relative z-10">Craft Lab</span>
-            </Link>
           </nav>
 
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => openContactDrawer("Creative × Technology")}
-              className="btn-trapezium cta-arrow-trigger hidden md:inline-flex items-center justify-center gap-2 bg-[var(--color-charcoal)] px-5 lg:px-7 py-2.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-ivory)] transition-colors duration-300 hover:bg-[var(--color-gold)] hover:text-[var(--color-charcoal)] cursor-pointer whitespace-nowrap"
+              className="btn-trapezium cta-arrow-trigger hidden md:inline-flex items-center justify-center gap-2 border border-[var(--color-gold)] bg-[var(--color-gold)] px-5 lg:px-7 py-2.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-charcoal)] transition-colors duration-300 hover:bg-[var(--color-charcoal)] hover:text-[var(--color-gold)] cursor-pointer whitespace-nowrap"
             >
-              <span>Let&apos;s Talk</span>
+              <span>{PRIMARY_CTA_LABEL}</span>
               <ArrowUpRight className="cta-arrow-icon h-3.5 w-3.5 flex-shrink-0" />
             </button>
 
@@ -194,58 +177,56 @@ export function Navbar() {
                   aria-label="Mobile navigation"
                   className="divide-y divide-[var(--color-ivory)]/8"
                 >
-                  {[
-                    { label: "Domains", id: "domains" },
-                    { label: "Selected Work", id: "work" },
-                    { label: "Our Approach", id: "approach" },
-                    { label: "About 45°", id: "about" },
-                    { label: "FAQs", id: "faq" },
-                    { label: "Let's Connect", id: "contact" },
-                  ].map((link) => {
-                    const isActive = activeSection === link.id;
+                  {NAV_LINKS.map((link) => {
+                    const isActive =
+                      link.href === "/"
+                        ? pathname === "/" && activeSection !== "contact"
+                        : isRouteActive(link.href);
                     return (
-                      <button
-                        key={link.id}
-                        type="button"
-                        onClick={() => scrollToSection(link.id)}
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={(e) => {
+                          setMobileOpen(false);
+                          if (link.href === "/" && pathname === "/") {
+                            e.preventDefault();
+                            scrollToSection("hero");
+                          }
+                        }}
                         className="group flex w-full items-center py-3 text-left transition-colors cursor-pointer"
                       >
                         <span
-                          className={`font-sans text-[15px] transition-colors ${
+                          className={`font-sans text-[17px] transition-colors ${
                             isActive
-                              ? "font-semibold text-[var(--color-gold)]"
-                              : "font-medium text-[var(--color-ivory)]/88 group-hover:text-[var(--color-gold)]"
+                              ? "font-bold text-[var(--color-gold)]"
+                              : "font-bold text-[var(--color-ivory)]/88 group-hover:text-[var(--color-gold)]"
                           }`}
                         >
                           {link.label}
                         </span>
-                      </button>
+                      </Link>
                     );
                   })}
 
-                  <Link
-                    href="/craft-lab"
-                    onClick={() => setMobileOpen(false)}
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection("contact")}
                     className="group flex w-full items-center py-3 text-left transition-colors cursor-pointer"
                   >
-                    <span className="font-sans text-[15px] font-medium text-[var(--color-ivory)]/88 group-hover:text-[var(--color-gold)] transition-colors">
-                      Craft Lab
+                    <span
+                      className={`font-sans text-[17px] transition-colors ${
+                        pathname === "/" && activeSection === "contact"
+                          ? "font-bold text-[var(--color-gold)]"
+                          : "font-bold text-[var(--color-ivory)]/88 group-hover:text-[var(--color-gold)]"
+                      }`}
+                    >
+                      Let&apos;s Connect
                     </span>
-                  </Link>
+                  </button>
                 </nav>
 
                 <div className="mt-4 pt-4 border-t border-[var(--color-ivory)]/14 space-y-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      openContactDrawer("Creative × Technology");
-                    }}
-                    className="cta-arrow-trigger w-full flex items-center justify-center gap-2 rounded-lg bg-[var(--color-gold)] px-4 py-3 font-sans text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-charcoal)] hover:bg-[var(--color-ivory)] transition-colors cursor-pointer"
-                  >
-                    <span>Start a Conversation</span>
-                    <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
-                  </button>
+                  <PrimaryCta className="w-full" onClick={() => setMobileOpen(false)} />
 
                   <div className="pt-0.5 text-center font-mono text-[11px] text-[var(--color-ivory)]/55">
                     <a

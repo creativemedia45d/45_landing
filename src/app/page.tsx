@@ -1,11 +1,7 @@
 import { AnimationProvider } from "@/components/AnimationProvider";
 import { Navbar } from "@/components/Navbar";
 import { HeroSection } from "@/components/HeroSection";
-import { DomainSection } from "@/components/DomainSection";
-import { SelectedWorkSection } from "@/components/SelectedWorkSection";
-import { IntersectionSection } from "@/components/IntersectionSection";
 import { ApproachSection } from "@/components/ApproachSection";
-import { AboutSection } from "@/components/AboutSection";
 import { FaqSection } from "@/components/FaqSection";
 import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
@@ -18,11 +14,7 @@ export default function Home() {
         <Navbar />
         <main>
           <HeroSection />
-          <DomainSection />
-          <SelectedWorkSection />
-          <IntersectionSection />
           <ApproachSection />
-          <AboutSection />
           <FaqSection />
           <ContactSection />
         </main>

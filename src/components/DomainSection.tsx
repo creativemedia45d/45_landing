@@ -240,11 +240,9 @@ export function DomainSection() {
                         {domain.description}
                       </p>
 
-                      <div className="mt-4 inline-flex items-center gap-2.5 rounded-lg bg-[var(--color-gold)] px-4 sm:px-5 py-2 sm:py-2.5 font-sans text-[11px] font-semibold tracking-[0.11em] uppercase text-[var(--color-charcoal)] transition-colors duration-300 group-hover:bg-[var(--color-ivory)]">
+                      <div className="mt-4 inline-flex items-center gap-2 font-sans text-[11px] font-semibold tracking-[0.11em] uppercase text-[var(--color-gold-bright)] underline decoration-1 underline-offset-[6px] transition-colors duration-300 group-hover:text-[var(--color-ivory)]">
                         <span>{domain.cta}</span>
-                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-[var(--color-charcoal)] text-[var(--color-gold)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                          <ArrowUpRight className="h-3 w-3" />
-                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </div>
                     </div>
                   </div>

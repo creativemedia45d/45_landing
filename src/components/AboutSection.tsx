@@ -7,6 +7,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
 import { BrushHighlightStroke, CrosshairMarker } from "./TechnicalOverlay";
+import { secondaryLinkClass } from "./PrimaryCta";
 import { useSite } from "./AnimationProvider";
 
 export function AboutSection() {
@@ -179,8 +180,8 @@ export function AboutSection() {
 
             <div className="mt-12 flex flex-wrap items-center justify-between gap-6 border-t border-[var(--color-charcoal)]/12 pt-7">
               <Link
-                href="/about"
-                className="cta-arrow-trigger inline-flex items-center gap-3 rounded-lg bg-[var(--color-charcoal)] px-7 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-ivory)] transition-colors duration-300 hover:bg-[var(--color-gold)] hover:text-[var(--color-charcoal)]"
+                href="/about/details"
+                className={`${secondaryLinkClass} text-[var(--color-charcoal)] hover:text-[var(--color-gold)]`}
               >
                 <span>Know More</span>
                 <ArrowUpRight className="cta-arrow-icon h-4 w-4" />

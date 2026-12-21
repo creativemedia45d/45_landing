@@ -2,16 +2,15 @@
 
 import React from "react";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
 import { type DomainItem, type DomainServiceDetail } from "@/data/siteData";
-import { AnimationProvider, useSite } from "./AnimationProvider";
+import { AnimationProvider } from "./AnimationProvider";
 import { BackButton } from "./BackButton";
 import { Footer } from "./Footer";
 import { InteractiveModals } from "./InteractiveModals";
+import { PrimaryCta } from "./PrimaryCta";
 import { CrosshairMarker } from "./TechnicalOverlay";
 
 function DomainDetailContent({ domain }: { domain: DomainItem }) {
-  const { openContactDrawer } = useSite();
   const isCreative = domain.id === "creative";
 
   return (
@@ -71,7 +70,7 @@ function DomainDetailContent({ domain }: { domain: DomainItem }) {
           <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-10 lg:px-14">
             <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
               <BackButton
-                fallbackHref="/#domains"
+                fallbackHref="/domains"
                 ariaLabel="Back to All Domains"
                 tone="light"
               />
@@ -107,14 +106,7 @@ function DomainDetailContent({ domain }: { domain: DomainItem }) {
                 </blockquote>
 
                 <div className="mt-9">
-                  <button
-                    type="button"
-                    onClick={() => openContactDrawer(domain.label)}
-                    className="cta-arrow-trigger w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-lg bg-[var(--color-charcoal)] px-7 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[var(--color-ivory)] hover:bg-[var(--color-gold)] hover:text-[var(--color-charcoal)] transition-colors cursor-pointer"
-                  >
-                    <span>Discuss {isCreative ? "Creative Media" : "Technology"}</span>
-                    <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
-                  </button>
+                  <PrimaryCta topic={domain.label} className="w-full sm:w-auto" />
                 </div>
               </div>
 
