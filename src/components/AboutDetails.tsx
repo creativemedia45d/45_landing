@@ -9,20 +9,17 @@ import {
   useTransform,
 } from "framer-motion";
 import { Pause, Play } from "lucide-react";
-import { AnimationProvider, useSite } from "./AnimationProvider";
-import { BackButton } from "./BackButton";
-import { Footer } from "./Footer";
-import { InteractiveModals } from "./InteractiveModals";
+import { useSite } from "./AnimationProvider";
 import { PrimaryCta } from "./PrimaryCta";
 import { CrosshairMarker } from "./TechnicalOverlay";
 
 const REEL_SCENES = [
   {
     code: "01",
-    label: "The Studio",
+    label: "The Company",
     caption: "Strategy, cinema, and engineering aligned at 45°",
     image: "/images/about-studio.jpg",
-    alt: "45° creative media and technology studio workspace",
+    alt: "Creative media and technology work sharing one table",
   },
   {
     code: "02",
@@ -54,7 +51,7 @@ const ABOUT_TIMELINE = [
     description:
       "We dive deep into your brand, audience, goals, and real technical constraints before making a single decision.",
     image: "/images/approach-01-study.jpg",
-    imageAlt: "Creative director and strategist reviewing brand concepts and notes on a studio desk",
+    imageAlt: "Creative director and strategist reviewing brand concepts and notes at a desk",
   },
   {
     number: "02",
@@ -62,7 +59,7 @@ const ABOUT_TIMELINE = [
     description:
       "We map out one unified creative and engineering roadmap—so story direction and digital systems move together.",
     image: "/images/approach-02-shape.jpg",
-    imageAlt: "Architectural wireframes and editorial storyboard layout prepared in studio",
+    imageAlt: "Architectural wireframes and editorial storyboard layout on a desk",
   },
   {
     number: "03",
@@ -82,6 +79,43 @@ const ABOUT_TIMELINE = [
   },
 ];
 
+/** Company story and direction. No founder names, cities, dates or figures belong here. */
+const COMPANY_NOTES = {
+  story: {
+    title: "OUR STORY",
+    label: "Why 45° Exists",
+    lead: "45° exists because how a business looks and how it works are usually built by people who never speak.",
+    paragraphs: [
+      "The film makes a promise the website can’t keep. Or the software works beautifully and nobody wants to open it. Each half is fine on its own; the idea gets lost in between.",
+      "We built 45° to stand in that space, with creative media and technology planned by one team from the first conversation.",
+    ],
+  },
+  philosophy: {
+    title: "OUR PHILOSOPHY",
+    label: "What 45° Represents",
+    lead: "45° is the angle exactly halfway: equally close to creative instinct and technical discipline.",
+    paragraphs: [
+      "It is also how we approach a brief. We look at it from more than one side, question the obvious route, then commit to the direction that holds up from every angle.",
+    ],
+  },
+  locations: {
+    title: "ACROSS LOCATIONS",
+    label: "How We Collaborate",
+    lead: "We are a collaborative company operating across different locations.",
+    paragraphs: [
+      "One shared plan keeps film, design and engineering moving together, wherever each of us is working. It also means we can work with startups, growing businesses, brand and operations teams, and content creators wherever they are.",
+    ],
+  },
+  vision: {
+    title: "OUR VISION",
+    label: "Where We Are Heading",
+    lead: "We want 45° to be where people bring an idea that has to be both beautiful and useful.",
+    paragraphs: [
+      "As we grow, one thing stays fixed: creative and technology remain one team, never two departments.",
+    ],
+  },
+};
+
 const SIGNATURE_VALUES = [
   {
     index: "01",
@@ -92,10 +126,10 @@ const SIGNATURE_VALUES = [
   },
   {
     index: "02",
-    title: "ONE ROOF",
+    title: "ONE TEAM",
     summary: "Film meets software.",
     detail:
-      "Brand communication and engineering share the same studio floor—eliminating handoff friction and fragmented taste.",
+      "Brand communication and engineering share the same plan and the same conversation—eliminating handoff friction and fragmented taste.",
   },
   {
     index: "03",
@@ -160,7 +194,6 @@ function StudioReelPlayer({ reducedMotion }: { reducedMotion: boolean }) {
               src={current.image}
               alt={current.alt}
               fill
-              priority
               sizes="(max-width: 1024px) 100vw, 960px"
               className="object-cover"
             />
@@ -202,7 +235,7 @@ function StudioReelPlayer({ reducedMotion }: { reducedMotion: boolean }) {
                 }`}
               />
               <span className="font-mono text-[11px] tracking-[0.06em] text-[var(--color-ivory)]/90">
-                Studio Reel · {current.code}
+                45° Reel · {current.code}
               </span>
             </div>
 
@@ -224,7 +257,7 @@ function StudioReelPlayer({ reducedMotion }: { reducedMotion: boolean }) {
             <button
               type="button"
               onClick={() => setPlaying((prev) => !prev)}
-              aria-label={playing ? "Pause studio reel" : "Play studio reel"}
+              aria-label={playing ? "Pause 45° reel" : "Play 45° reel"}
               className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#0E1014]/75 backdrop-blur-md text-[var(--color-ivory)] hover:bg-[var(--color-gold)] hover:text-[var(--color-charcoal)] transition-colors cursor-pointer flex-shrink-0"
             >
               {playing ? (
@@ -276,7 +309,60 @@ function StudioReelPlayer({ reducedMotion }: { reducedMotion: boolean }) {
   );
 }
 
-function AboutDetailContent() {
+type CompanyNote = (typeof COMPANY_NOTES)[keyof typeof COMPANY_NOTES];
+
+function SectionHeading({ title, label }: { title: string; label: string }) {
+  return (
+    <div className="mb-10 flex items-center justify-between gap-4 border-b border-[var(--color-ivory)]/12 pb-3">
+      <h2 className="font-display text-lg sm:text-xl font-semibold uppercase tracking-[-0.015em] text-[var(--color-ivory)]">
+        {title}
+      </h2>
+      <span className="text-right font-mono text-xs tracking-[0.06em] text-[var(--color-gold-bright)]">
+        {label}
+      </span>
+    </div>
+  );
+}
+
+function CompanyNoteSection({
+  id,
+  note,
+  reducedMotion,
+}: {
+  id: string;
+  note: CompanyNote;
+  reducedMotion: boolean;
+}) {
+  return (
+    <section id={id} className="mt-16 lg:mt-20">
+      <SectionHeading title={note.title} label={note.label} />
+      <motion.div
+        initial={{ opacity: 0, y: reducedMotion ? 0 : 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: reducedMotion ? 0 : 0.75, ease: [0.22, 1, 0.36, 1] }}
+        className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12"
+      >
+        <p className="lg:col-span-7 font-display text-xl sm:text-[1.7rem] font-semibold leading-snug tracking-[-0.015em] text-[var(--color-ivory)]">
+          {note.lead}
+        </p>
+        <div className="lg:col-span-5 space-y-4 border-l-2 border-[var(--color-gold)] pl-5">
+          {note.paragraphs.map((paragraph) => (
+            <p
+              key={paragraph}
+              className="text-sm sm:text-base leading-relaxed text-[var(--color-ivory)]/80"
+            >
+              {paragraph}
+            </p>
+          ))}
+        </div>
+      </motion.div>
+    </section>
+  );
+}
+
+/** The detailed half of the About page: reel, story, philosophy, process, values and vision. */
+export function AboutDetails() {
   const { prefersReducedMotion } = useSite();
   const timelineRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -286,9 +372,9 @@ function AboutDetailContent() {
   const spineScaleY = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-[#0E1014] text-[var(--color-ivory)]">
-      <main>
+    <div className="relative w-full overflow-x-hidden bg-[#0E1014] text-[var(--color-ivory)]">
         <section
+          id="about-details"
           style={{
             backgroundColor: "#0E1014",
             backgroundImage:
@@ -298,27 +384,21 @@ function AboutDetailContent() {
         >
           <div className="relative z-10 mx-auto max-w-5xl px-5 sm:px-8 lg:px-10">
             <div className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-ivory)]/12 pb-5">
-              <BackButton
-                fallbackHref="/about"
-                ariaLabel="Back to About 45°"
-                tone="dark"
-              />
-
               <CrosshairMarker variant="gold" label="About 45°" />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
               <div className="lg:col-span-7">
-                <h1 className="font-display text-2xl sm:text-[2.55rem] font-bold uppercase tracking-[-0.025em] leading-[0.98] text-[var(--color-ivory)]">
+                <h2 className="font-display text-2xl sm:text-[2.55rem] font-bold uppercase tracking-[-0.025em] leading-[0.98] text-[var(--color-ivory)]">
                   CREATIVE THINKING
                   <br />
                   ENGINEERED PRECISION
-                </h1>
+                </h2>
               </div>
 
               <div className="lg:col-span-5">
                 <p className="text-sm sm:text-base leading-relaxed text-[var(--color-ivory)]/80">
-                  45° unites visual storytelling, design craft, and custom software engineering under one roof—built so every idea is understood, felt, and remembered.
+                  45° unites visual storytelling, design craft, and custom software engineering in one team—built so every idea is understood, felt, and remembered.
                 </p>
               </div>
             </div>
@@ -327,15 +407,19 @@ function AboutDetailContent() {
               <StudioReelPlayer reducedMotion={prefersReducedMotion} />
             </div>
 
-            <div className="mt-16 lg:mt-20">
-              <div className="mb-10 flex items-center justify-between border-b border-[var(--color-ivory)]/12 pb-3">
-                <h2 className="font-display text-lg sm:text-xl font-semibold uppercase tracking-[-0.015em] text-[var(--color-ivory)]">
-                  HOW WE WORK
-                </h2>
-                <span className="font-mono text-xs tracking-[0.06em] text-[var(--color-gold-bright)]">
-                  45° Trajectory
-                </span>
-              </div>
+            <CompanyNoteSection
+              id="our-story"
+              note={COMPANY_NOTES.story}
+              reducedMotion={prefersReducedMotion}
+            />
+            <CompanyNoteSection
+              id="our-philosophy"
+              note={COMPANY_NOTES.philosophy}
+              reducedMotion={prefersReducedMotion}
+            />
+
+            <div id="how-we-work" className="mt-16 lg:mt-20">
+              <SectionHeading title="HOW WE WORK" label="45° Trajectory" />
 
               <div ref={timelineRef} className="relative">
                 <div
@@ -402,7 +486,16 @@ function AboutDetailContent() {
               </div>
             </div>
 
-            <div className="mt-16 lg:mt-20 grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+            <CompanyNoteSection
+              id="across-locations"
+              note={COMPANY_NOTES.locations}
+              reducedMotion={prefersReducedMotion}
+            />
+
+            <div id="our-values" className="mt-16 lg:mt-20">
+              <SectionHeading title="WHAT WE BELIEVE" label="Our Values" />
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
               {SIGNATURE_VALUES.map((item) => (
                 <div
                   key={item.index}
@@ -426,6 +519,12 @@ function AboutDetailContent() {
               ))}
             </div>
 
+            <CompanyNoteSection
+              id="our-vision"
+              note={COMPANY_NOTES.vision}
+              reducedMotion={prefersReducedMotion}
+            />
+
             <div className="mt-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-t border-[var(--color-ivory)]/15 pt-8">
               <p className="max-w-lg text-sm leading-relaxed text-[var(--color-ivory)]/72">
                 &ldquo;A creative risk is worthwhile when it is studied, justified, and capable of taking the work further.&rdquo;
@@ -435,18 +534,6 @@ function AboutDetailContent() {
             </div>
           </div>
         </section>
-      </main>
-
-      <Footer />
-      <InteractiveModals />
     </div>
-  );
-}
-
-export function AboutDetailPage() {
-  return (
-    <AnimationProvider>
-      <AboutDetailContent />
-    </AnimationProvider>
   );
 }

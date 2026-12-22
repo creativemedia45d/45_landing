@@ -9,7 +9,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/work", priority: 0.7 },
     ...PROJECTS.map((p) => ({ path: `/work/${p.id}`, priority: 0.5 })),
     { path: "/about", priority: 0.6 },
-    { path: "/about/details", priority: 0.5 },
     { path: "/craft-lab", priority: 0.4 },
     { path: "/privacy-policy", priority: 0.2 },
     { path: "/terms-and-conditions", priority: 0.2 },
