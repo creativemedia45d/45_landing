@@ -15,6 +15,8 @@ const EYE = 6;
 const SCALE = 300;
 const LOGO_HALF_WIDTH = 1.55;
 const FLOATS = 16;
+/** The navbar floats over the top of the scene, so the logo is centred below it. */
+const NAV_HEIGHT = 80;
 
 const KIND = { metal: 0, sun: 1, photo: 2 } as const;
 
@@ -415,9 +417,11 @@ export function createAngleScene(
     const chaos = Math.min(1, off / 0.75);
     const settled = chaos * chaos * (3 - 2 * chaos);
 
-    const half = small ? Math.min(w * 0.4, h * 0.3) : Math.min(w * 0.27, h * 0.43);
+    const clear = h - NAV_HEIGHT;
+    const half = small ? Math.min(w * 0.4, clear * 0.3) : Math.min(w * 0.27, clear * 0.43);
+    const middle = NAV_HEIGHT + clear * (small ? 0.25 : 0.38);
     const focal = (half * EYE) / LOGO_HALF_WIDTH;
-    const lens = [(2 * focal) / w, (2 * focal) / h, 0, small ? 0.5 : 0.24] as const;
+    const lens = [(2 * focal) / w, (2 * focal) / h, 0, 1 - (2 * middle) / h] as const;
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);

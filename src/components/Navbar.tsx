@@ -17,11 +17,15 @@ const NAV_LINKS = [
   { label: "About", href: "/about" },
 ];
 
-export function Navbar() {
+export function Navbar({ darkHero = false }: {
+  /** Set on pages whose #hero is dark and runs up behind the navbar. */
+  darkHero?: boolean;
+}) {
   const { openContactDrawer } = useSite();
   const pathname = usePathname();
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
+  const [overDark, setOverDark] = useState(darkHero);
   const [activeSection, setActiveSection] = useState("hero");
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -30,6 +34,10 @@ export function Navbar() {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 36);
+      if (darkHero) {
+        const hero = document.getElementById("hero");
+        setOverDark(Boolean(hero && hero.getBoundingClientRect().bottom > 40));
+      }
 
       for (let i = sectionIds.length - 1; i >= 0; i--) {
         const el = document.getElementById(sectionIds[i]);
@@ -42,7 +50,7 @@ export function Navbar() {
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [darkHero]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -69,19 +77,28 @@ export function Navbar() {
 
   const navLinkClass = (isActive: boolean) =>
     `group relative inline-flex items-center px-2.5 lg:px-3.5 py-1.5 font-sans text-[14px] lg:text-[15px] tracking-[0.02em] whitespace-nowrap transition-colors duration-300 ${
-      isActive
-        ? "font-bold text-[var(--color-charcoal)]"
-        : "font-bold text-[var(--color-charcoal)]/60 hover:text-[var(--color-charcoal)]"
+      overDark
+        ? isActive
+          ? "font-bold text-[var(--color-ivory)]"
+          : "font-bold text-[var(--color-ivory)]/70 hover:text-[var(--color-ivory)]"
+        : isActive
+          ? "font-bold text-[var(--color-charcoal)]"
+          : "font-bold text-[var(--color-charcoal)]/60 hover:text-[var(--color-charcoal)]"
     }`;
 
   return (
     <>
       <header
         data-hero-nav
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${scrolled
-          ? "bg-[var(--color-ivory)]/92 backdrop-blur-md py-3.5 shadow-[0_6px_24px_rgba(23,24,27,0.06)]"
-          : "bg-transparent py-5"
-          }`}
+        className={`fixed top-0 left-0 right-0 z-40 transition-all ${darkHero ? "py-3.5 duration-300" : `duration-500 ${scrolled ? "py-3.5" : "py-5"}`} ${
+          overDark
+            ? scrolled
+              ? "bg-[#0E1014]/75 backdrop-blur-md"
+              : "bg-[#0E1014]/0"
+            : scrolled
+              ? "bg-[var(--color-ivory)]/92 backdrop-blur-md shadow-[0_6px_24px_rgba(23,24,27,0.06)]"
+              : "bg-transparent"
+        }`}
       >
         <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 sm:px-6 md:px-10 lg:px-14">
           <a
@@ -93,7 +110,9 @@ export function Navbar() {
             aria-label="45 degrees home"
             className="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)]"
           >
-            <BrandMark />
+            <BrandMark
+              className={`transition-[filter] duration-300 ${overDark ? "invert hue-rotate-180" : ""}`}
+            />
           </a>
 
           <nav
@@ -135,7 +154,9 @@ export function Navbar() {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
-              className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-lg text-[var(--color-charcoal)] hover:text-[var(--color-gold)] transition-colors cursor-pointer"
+              className={`inline-flex md:hidden h-9 w-9 items-center justify-center rounded-lg hover:text-[var(--color-gold)] transition-colors cursor-pointer ${
+                overDark ? "text-[var(--color-ivory)]" : "text-[var(--color-charcoal)]"
+              }`}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>

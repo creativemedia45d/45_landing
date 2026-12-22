@@ -5,7 +5,6 @@ import Image, { getImageProps } from "next/image";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { createAngleScene, type AngleScene } from "@/lib/angleScene";
 import { CrosshairMarker } from "./TechnicalOverlay";
-import { PrimaryCta } from "./PrimaryCta";
 import { useSite } from "./AnimationProvider";
 
 /**
@@ -92,7 +91,7 @@ export function HeroSection() {
         backgroundImage:
           "radial-gradient(ellipse 46% 52% at 50% 36%, rgba(182, 149, 83, 0.24), transparent 70%), radial-gradient(ellipse 60% 60% at 10% 90%, rgba(72, 87, 109, 0.22), transparent 66%)",
       }}
-      className="relative flex min-h-[max(calc(100svh-5rem),50rem)] touch-pan-y flex-col justify-end overflow-hidden bg-[#0E1014] text-[var(--color-ivory)] lg:min-h-[max(calc(100svh-5rem),34rem)]"
+      className="relative flex min-h-[max(100svh,55rem)] touch-pan-y flex-col justify-end overflow-hidden bg-[#0E1014] text-[var(--color-ivory)] lg:min-h-[max(100svh,39rem)]"
     >
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
       {plain && (
@@ -101,9 +100,14 @@ export function HeroSection() {
           alt=""
           width={1492}
           height={708}
-          className="absolute left-1/2 top-[10%] w-[min(80vw,48rem)] -translate-x-1/2 invert hue-rotate-180"
+          className="absolute left-1/2 top-[16%] w-[min(80vw,48rem)] -translate-x-1/2 invert hue-rotate-180"
         />
       )}
+      {/* Keeps the navbar readable while shards fly behind it. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#0E1014]/90 to-transparent"
+      />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[#0E1014] via-[#0E1014]/75 to-transparent lg:h-[48%]"
@@ -111,7 +115,7 @@ export function HeroSection() {
 
       <motion.div
         {...appear(0.3)}
-        className="pointer-events-none absolute left-6 top-7 z-10 md:left-10 lg:left-[max(3.5rem,calc((100%-1440px)/2+3.5rem))] lg:top-10"
+        className="pointer-events-none absolute left-6 top-[6.75rem] z-10 md:left-10 lg:left-[max(3.5rem,calc((100%-1440px)/2+3.5rem))] lg:top-[7rem]"
       >
         <CrosshairMarker variant="gold" label="Creative Media × Technology Solutions" />
       </motion.div>
@@ -119,11 +123,11 @@ export function HeroSection() {
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pb-10 md:px-10 lg:grid lg:grid-cols-12 lg:items-end lg:gap-10 lg:px-14 lg:pb-14">
         <motion.h1
           {...appear(0.4)}
-          className="font-display text-[clamp(2.1rem,9.4vw,4.4rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.045em] lg:col-span-8 lg:text-[clamp(2.75rem,4.7vw,5.2rem)]"
+          className="font-display text-[clamp(2.1rem,9.4vw,4.4rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.035em] [word-spacing:0.14em] lg:col-span-8 lg:text-[clamp(2.75rem,4.7vw,5.2rem)]"
         >
           <span className="block">It’s all chaos</span>
           <span className="block">
-            until you find <span className="block whitespace-nowrap text-[var(--color-gold-bright)]">the angle.</span>
+            until you find <span className="block whitespace-nowrap text-[var(--color-gold-bright)]">the right angle.</span>
           </span>
         </motion.h1>
 
@@ -141,7 +145,6 @@ export function HeroSection() {
             businesses and individual content creators with creative and technical solutions to stand
             out, connect and grow.
           </p>
-          <PrimaryCta className="mt-6" />
         </motion.div>
       </div>
     </section>

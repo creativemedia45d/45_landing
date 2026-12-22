@@ -14,8 +14,8 @@ export default function Home() {
     <AnimationProvider>
       <FaqJsonLd />
       <div className="relative min-h-screen w-full overflow-x-clip">
-        <Navbar />
-        <main className="pt-20">
+        <Navbar darkHero />
+        <main>
           {/* Each section has one job: positioning → offer → fit → difference → process → answers → enquiry */}
           <HeroSection />
           <ServicesOverview />
