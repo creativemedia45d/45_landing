@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { createContext, useContext } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
@@ -34,6 +34,14 @@ const CAPTIONS: Record<ServiceVisualKind, string> = {
   maintenance: "Release log",
 };
 
+/**
+ * "card" is the framed illustration used around the site. "plate" prints the
+ * same illustration as a plate in the services book: square-cornered, with a
+ * quiet shadow, and a caption that takes the page's ink colour.
+ */
+type VisualVariant = "card" | "plate";
+const VariantContext = createContext<VisualVariant>("card");
+
 function Frame({
   children,
   caption,
@@ -44,10 +52,15 @@ function Frame({
   tone?: "dark" | "light";
 }) {
   const dark = tone === "dark";
+  const plate = useContext(VariantContext) === "plate";
   return (
     <figure className="relative">
       <div
-        className={`relative aspect-[4/3] w-full overflow-hidden rounded-2xl border shadow-[0_24px_60px_rgba(23,24,27,0.14)] transition-[border-color,box-shadow] duration-500 group-hover:border-[var(--color-gold)]/60 group-hover:shadow-[0_28px_70px_rgba(23,24,27,0.2)] ${
+        className={`relative aspect-[4/3] w-full overflow-hidden border ${
+          plate
+            ? "rounded-[3px] shadow-[0_14px_30px_-18px_rgba(23,24,27,0.45)]"
+            : "rounded-2xl shadow-[0_24px_60px_rgba(23,24,27,0.14)] transition-[border-color,box-shadow] duration-500 group-hover:border-[var(--color-gold)]/60 group-hover:shadow-[0_28px_70px_rgba(23,24,27,0.2)]"
+        } ${
           dark
             ? "border-[var(--color-charcoal)]/20 bg-[#14161A]"
             : "border-[var(--color-charcoal)]/14 bg-[#F7EEE3]"
@@ -55,7 +68,11 @@ function Frame({
       >
         {children}
       </div>
-      <figcaption className="mt-3 flex items-center justify-between font-mono text-[11px] tracking-[0.06em] text-[var(--color-charcoal)]/55">
+      <figcaption
+        className={`mt-3 flex items-center justify-between font-mono tracking-[0.06em] ${
+          plate ? "text-[10px] uppercase opacity-55" : "text-[11px] text-[var(--color-charcoal)]/55"
+        }`}
+      >
         <span>{caption}</span>
         <span>Illustration</span>
       </figcaption>
@@ -848,7 +865,23 @@ function MaintenanceVisual({ animate }: { animate: boolean }) {
   );
 }
 
-export function ServiceVisual({ kind, animate }: { kind: ServiceVisualKind; animate: boolean }) {
+export function ServiceVisual({
+  kind,
+  animate,
+  variant = "card",
+}: {
+  kind: ServiceVisualKind;
+  animate: boolean;
+  variant?: VisualVariant;
+}) {
+  return (
+    <VariantContext.Provider value={variant}>
+      <VisualFor kind={kind} animate={animate} />
+    </VariantContext.Provider>
+  );
+}
+
+function VisualFor({ kind, animate }: { kind: ServiceVisualKind; animate: boolean }) {
   switch (kind) {
     case "timeline":
       return <TimelineVisual animate={animate} />;
