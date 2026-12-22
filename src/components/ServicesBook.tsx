@@ -37,11 +37,18 @@ type DivisionId = ServiceDivision["id"];
 const CREATIVE = "creative-media" satisfies DivisionId;
 const TURN_EASE = [0.66, 0, 0.3, 1] as const;
 
+/**
+ * Paper stocks, all drawn from the brand's cream, ivory, charcoal and gold.
+ * The front and back matter is printed on ivory. Creative Media is printed on
+ * a warm champagne parchment; Technology Solutions on deep graphite, with
+ * ivory type and bright-gold accents.
+ */
 const TONES = {
-  ivory: { bg: "#F4EADC", ink: "text-[var(--color-charcoal)]" },
-  stone: { bg: "#ECE7E0", ink: "text-[var(--color-charcoal)]" },
-  charcoal: { bg: "#17191D", ink: "text-[var(--color-ivory)]" },
-  board: { bg: "#1A1B1F", ink: "text-[var(--color-ivory)]" },
+  ivory: { bg: "#F4EADC", ink: "text-[var(--color-charcoal)]", dark: false },
+  parchment: { bg: "#ECDEC6", ink: "text-[var(--color-charcoal)]", dark: false },
+  graphite: { bg: "#1F2024", ink: "text-[var(--color-ivory)]", dark: true },
+  charcoal: { bg: "#17191D", ink: "text-[var(--color-ivory)]", dark: true },
+  board: { bg: "#1A1B1F", ink: "text-[var(--color-ivory)]", dark: true },
 } as const;
 type Tone = keyof typeof TONES;
 type Side = "left" | "right" | "single";
@@ -96,9 +103,9 @@ function toneFor(stop: Stop, side: Side): Tone {
     case "contents":
       return "ivory";
     case "chapter":
-      return stop.division.id === CREATIVE ? "ivory" : "charcoal";
+      return stop.division.id === CREATIVE ? "parchment" : "charcoal";
     case "service":
-      return stop.division.id === CREATIVE ? "ivory" : "stone";
+      return stop.division.id === CREATIVE ? "parchment" : "graphite";
     case "end":
       return side === "right" ? "board" : "ivory";
   }
@@ -119,30 +126,9 @@ function useIsWide() {
 /* ───────────────────────────── paper ───────────────────────────── */
 
 function Paper({ tone, spine, children }: { tone: Tone; spine: "left" | "right" | "none"; children?: React.ReactNode }) {
-  const dark = tone === "charcoal" || tone === "board";
+  const dark = TONES[tone].dark;
   return (
     <div className={`absolute inset-0 overflow-hidden ${TONES[tone].ink}`} style={{ backgroundColor: TONES[tone].bg }}>
-      {tone === "ivory" && <div className="paper-grain pointer-events-none absolute inset-0" />}
-      {tone === "stone" && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(23,24,27,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(23,24,27,0.035) 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
-      )}
-      {tone === "charcoal" && (
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(243,229,213,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(243,229,213,0.04) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-          }}
-        />
-      )}
       {tone === "board" && (
         <div
           className="pointer-events-none absolute inset-0 opacity-60"
@@ -197,7 +183,7 @@ function ServiceBadges({ service }: { service: ServiceDetail }) {
   );
 }
 
-function EnquireButton({ service }: { service: ServiceDetail }) {
+function EnquireButton({ service, dark = false }: { service: ServiceDetail; dark?: boolean }) {
   const { openContactDrawer } = useSite();
   return (
     <button
@@ -206,7 +192,9 @@ function EnquireButton({ service }: { service: ServiceDetail }) {
         e.stopPropagation();
         openContactDrawer(service.title);
       }}
-      className={`${secondaryLinkClass} relative text-[var(--color-charcoal)] after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] hover:text-[#8A6D32]`}
+      className={`${secondaryLinkClass} relative after:absolute after:-inset-x-2 after:-inset-y-3 after:content-[''] ${
+        dark ? "text-[var(--color-ivory)] hover:text-[var(--color-gold-bright)]" : "text-[var(--color-charcoal)] hover:text-[#8A6D32]"
+      }`}
     >
       <span>{service.comingSoon ? "Register your interest" : "Enquire about this service"}</span>
       <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
@@ -389,7 +377,7 @@ function ContentsRightPage({ stops, onJump, folioOf, folio }: { stops: Stop[]; o
 function ChapterPlatePage({ division, folio, near }: { division: ServiceDivision; folio: number; near: boolean }) {
   const creative = division.id === CREATIVE;
   return (
-    <Paper tone={creative ? "ivory" : "charcoal"} spine="right">
+    <Paper tone={creative ? "parchment" : "charcoal"} spine="right">
       {near && (
         <Image
           src={creative ? "/images/domain-creative.jpg" : "/images/domain-technology.jpg"}
@@ -500,7 +488,7 @@ function ChapterIntro({
 
 function ChapterIntroPage({ division, stops, onJump, folio }: { division: ServiceDivision; stops: Stop[]; onJump: (s: number) => void; folio: number }) {
   return (
-    <Paper tone={division.id === CREATIVE ? "ivory" : "charcoal"} spine="left">
+    <Paper tone={division.id === CREATIVE ? "parchment" : "charcoal"} spine="left">
       <div className={`flex h-full flex-col ${PAGE_PAD}`}>
         <RunningHead left={division.label} right={pad2(folio)} />
         <div className="mt-7 lg:mt-9">
@@ -529,7 +517,7 @@ function ServicePlatePage({
   animated: boolean;
 }) {
   const number = serviceNumber(division, index);
-  const tone = division.id === CREATIVE ? "ivory" : "stone";
+  const tone = division.id === CREATIVE ? "parchment" : "graphite";
   return (
     <Paper tone={tone} spine={spineOf(side)}>
       <div className={`flex h-full flex-col ${PAGE_PAD}`}>
@@ -568,13 +556,15 @@ function ServiceTextPage({
   side: "left" | "right";
   folio: number;
 }) {
-  const tone = division.id === CREATIVE ? "ivory" : "stone";
+  const tone = division.id === CREATIVE ? "parchment" : "graphite";
   return (
     <Paper tone={tone} spine={spineOf(side)}>
       <div className={`flex h-full flex-col ${PAGE_PAD}`}>
         <RunningHead left={side === "left" ? "45° — The Services Book" : `Chapter ${division.index} — ${division.label}`} right={pad2(folio)} />
         <div className="mt-7 flex flex-wrap items-center gap-2 lg:mt-9">
-          <span className="font-mono text-[11px] tracking-[0.1em] text-[#8A6D32]">{serviceNumber(division, index)}</span>
+          <span className={`font-mono text-[11px] tracking-[0.1em] ${tone === "graphite" ? "text-[var(--color-gold-bright)]" : "text-[#8A6D32]"}`}>
+            {serviceNumber(division, index)}
+          </span>
           <span className="h-px w-8 bg-[var(--color-gold)]/60" />
           <ServiceBadges service={service} />
         </div>
@@ -586,7 +576,7 @@ function ServiceTextPage({
           <Deliverables division={division} service={service} />
         </div>
         <div className="mt-auto pt-5">
-          <EnquireButton service={service} />
+          <EnquireButton service={service} dark={tone === "graphite"} />
         </div>
       </div>
     </Paper>
@@ -674,8 +664,9 @@ function ServiceSinglePage({
   near: boolean;
   animated: boolean;
 }) {
+  const tone = division.id === CREATIVE ? "parchment" : "graphite";
   return (
-    <Paper tone={division.id === CREATIVE ? "ivory" : "stone"} spine="left">
+    <Paper tone={tone} spine="left">
       <div className="flex h-full flex-col px-6 pt-6 pb-[4.25rem]">
         <RunningHead left={`Chapter ${division.index} — ${division.label}`} right={pad2(folio)} />
         <div className="mt-4">
@@ -686,7 +677,9 @@ function ServiceSinglePage({
           )}
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[11px] tracking-[0.1em] text-[#8A6D32]">{serviceNumber(division, index)}</span>
+          <span className={`font-mono text-[11px] tracking-[0.1em] ${tone === "graphite" ? "text-[var(--color-gold-bright)]" : "text-[#8A6D32]"}`}>
+            {serviceNumber(division, index)}
+          </span>
           <span className="h-px w-6 bg-[var(--color-gold)]/60" />
           <ServiceBadges service={service} />
         </div>
@@ -696,7 +689,7 @@ function ServiceSinglePage({
           <Deliverables division={division} service={service} compact />
         </div>
         <div className="mt-auto pt-4">
-          <EnquireButton service={service} />
+          <EnquireButton service={service} dark={tone === "graphite"} />
         </div>
       </div>
     </Paper>
@@ -706,7 +699,7 @@ function ServiceSinglePage({
 function ChapterSinglePage({ division, stops, onJump, near }: { division: ServiceDivision; stops: Stop[]; onJump: (s: number) => void; near: boolean }) {
   const creative = division.id === CREATIVE;
   return (
-    <Paper tone={creative ? "ivory" : "charcoal"} spine="left">
+    <Paper tone={creative ? "parchment" : "charcoal"} spine="left">
       <div className="flex h-full flex-col">
         <div className="relative h-[27%] w-full overflow-hidden">
           {near && (
@@ -785,9 +778,15 @@ function PageCorner({
   reduced: boolean;
 }) {
   const right = side === "right";
-  const dark = tone === "charcoal" || tone === "board";
-  const flapHi = dark ? "#3A3F47" : "#FBF5EC";
-  const flapLo = dark ? "#22252B" : "#D6C6B0";
+  const dark = TONES[tone].dark;
+  const flap = {
+    ivory: ["#FBF5EC", "#D6C6B0"],
+    parchment: ["#F8EFDF", "#CDB994"],
+    graphite: ["#3B3D42", "#25272B"],
+    charcoal: ["#3A3F47", "#22252B"],
+    board: ["#3A3F47", "#22252B"],
+  } as const;
+  const [flapHi, flapLo] = flap[tone];
   const gradientId = `book-flap-${side}-${tone}`;
 
   const fold = (
