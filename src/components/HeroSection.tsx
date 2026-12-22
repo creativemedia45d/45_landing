@@ -19,11 +19,12 @@ export function HeroSection() {
 
     const ctx = gsap.context(() => {
       if (prefersReducedMotion) {
+        // Leave clipPath alone: the panels' diagonal shape lives in their inline
+        // style, and clearing it would make them cover the whole hero.
         gsap.set("[data-hero-line], [data-hero-fade], [data-hero-panel]", {
           opacity: 1,
           yPercent: 0,
           y: 0,
-          clearProps: "clipPath",
         });
         return;
       }
@@ -127,7 +128,7 @@ export function HeroSection() {
     <section
       id="hero"
       ref={sectionRef}
-      className="relative lg:min-h-screen overflow-hidden bg-[var(--color-ivory)] paper-grain pt-24 pb-8 sm:pt-24 sm:pb-10 lg:pt-16 lg:pb-6 flex items-center"
+      className="relative lg:min-h-screen overflow-hidden bg-[var(--color-ivory)] paper-grain pt-24 pb-8 sm:pt-24 sm:pb-10 lg:pt-36 lg:pb-20 flex items-center"
     >
       <div
         data-hero-grid
@@ -362,7 +363,7 @@ export function HeroSection() {
               </h1>
             </div>
 
-            <div data-hero-fade className="relative z-10 mt-5 lg:mt-7 max-w-lg">
+            <div data-hero-fade className="relative z-10 mt-5 lg:mt-7 max-w-lg lg:max-w-[25rem] xl:max-w-lg">
               <p className="font-display text-lg sm:text-xl font-semibold leading-snug text-[var(--color-charcoal)]">
                 We create what people notice and build what businesses need.
               </p>

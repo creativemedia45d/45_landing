@@ -136,13 +136,15 @@ body [contenteditable="true"] {
   background-size: 100% 136px;
 }
 
+/* Notebook margin line: sits in the gutter left of the 1440px content column
+   (half of its lg:px-14 padding) so it never crosses text. */
 .bg-faq-margin {
+  --faq-margin-x: calc(max(0px, (100% - 1440px) / 2) + 28px);
   background-image: linear-gradient(to right,
-      transparent 0,
-      transparent 12%,
-      rgba(23, 24, 27, 0.09) 12%,
-      rgba(23, 24, 27, 0.09) calc(12% + 1px),
-      transparent calc(12% + 1px));
+      transparent var(--faq-margin-x),
+      rgba(23, 24, 27, 0.09) var(--faq-margin-x),
+      rgba(23, 24, 27, 0.09) calc(var(--faq-margin-x) + 1px),
+      transparent calc(var(--faq-margin-x) + 1px));
 }
 
 .photo-treatment-creative {

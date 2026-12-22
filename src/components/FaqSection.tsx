@@ -19,7 +19,7 @@ export function FaqSection() {
       className="relative overflow-x-clip bg-[var(--color-paper)] paper-grain text-[var(--color-charcoal)] py-16 sm:py-20 lg:py-28 border-t border-[var(--color-charcoal)]/15"
     >
       <div
-        className="pointer-events-none absolute inset-0 bg-faq-margin"
+        className="pointer-events-none absolute inset-0 bg-faq-margin hidden lg:block"
         aria-hidden="true"
       />
 
