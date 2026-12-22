@@ -68,7 +68,8 @@ export function ServicesOverview() {
   return (
     <section
       id="services"
-      className="relative bg-[var(--color-ivory)] paper-grain text-[var(--color-charcoal)] py-16 sm:py-20 lg:py-24 border-t border-[var(--color-charcoal)]/12"
+      // Overlaps the hero by a pixel so its dark background can't show through the seam.
+      className="relative -mt-px bg-[var(--color-ivory)] paper-grain text-[var(--color-charcoal)] py-16 sm:py-20 lg:py-24"
     >
       <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-10 lg:px-14">
         <SectionHeading

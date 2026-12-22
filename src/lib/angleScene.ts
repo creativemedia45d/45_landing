@@ -15,8 +15,9 @@ const EYE = 6;
 const SCALE = 300;
 const LOGO_HALF_WIDTH = 1.55;
 const FLOATS = 16;
-/** The navbar floats over the top of the scene, so the logo is centred below it. */
-const NAV_HEIGHT = 80;
+/** The logo's height in scene units, and how much of that lies above its centre. */
+const LOGO_HEIGHT = 590 / SCALE;
+const LOGO_ABOVE = 1;
 
 const KIND = { metal: 0, sun: 1, photo: 2 } as const;
 
@@ -327,6 +328,8 @@ export interface AngleScene {
 /** Returns null when WebGL is unavailable, so the page can show the plain logo. */
 export function createAngleScene(
   canvas: HTMLCanvasElement,
+  /** Box within the canvas that the resolved logo should fill. */
+  frame: HTMLElement,
   photos: string[],
   options: { still: boolean; delay: number }
 ): AngleScene | null {
@@ -389,10 +392,15 @@ export function createAngleScene(
   const dustAttribute = gl.getAttribLocation(dusty, "aDust");
 
   let pixels = 1;
+  let frameTop = 0;
+  let frameHeight = 0;
   const resize = () => {
     pixels = Math.min(window.devicePixelRatio || 1, canvas.clientWidth < 1024 ? 2 : 1.75);
     canvas.width = Math.round(canvas.clientWidth * pixels);
     canvas.height = Math.round(canvas.clientHeight * pixels);
+    const box = frame.getBoundingClientRect();
+    frameTop = box.top - canvas.getBoundingClientRect().top;
+    frameHeight = box.height;
   };
 
   let yaw = 0;
@@ -406,7 +414,6 @@ export function createAngleScene(
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
-    const small = w < 1024;
     // Arrival: swing in from behind the cloud and settle on the angle.
     const t = Math.min(1, Math.max(0, age / 4));
     const arriving = Math.pow(1 - t, 3.2);
@@ -417,10 +424,9 @@ export function createAngleScene(
     const chaos = Math.min(1, off / 0.75);
     const settled = chaos * chaos * (3 - 2 * chaos);
 
-    const clear = h - NAV_HEIGHT;
-    const half = small ? Math.min(w * 0.4, clear * 0.3) : Math.min(w * 0.27, clear * 0.43);
-    const middle = NAV_HEIGHT + clear * (small ? 0.25 : 0.38);
-    const focal = (half * EYE) / LOGO_HALF_WIDTH;
+    const scale = Math.min(frameHeight / LOGO_HEIGHT, (w * 0.4) / LOGO_HALF_WIDTH);
+    const middle = frameTop + scale * LOGO_ABOVE;
+    const focal = scale * EYE;
     const lens = [(2 * focal) / w, (2 * focal) / h, 0, 1 - (2 * middle) / h] as const;
 
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -459,7 +465,7 @@ export function createAngleScene(
     gl.disableVertexAttribArray(dustAttribute);
   };
 
-  let frame = 0;
+  let request = 0;
   let last = 0;
   const tick = (now: number) => {
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
@@ -471,11 +477,11 @@ export function createAngleScene(
     yaw += yawSpeed * dt;
     pitch += pitchSpeed * dt;
     draw();
-    frame = window.requestAnimationFrame(tick);
+    request = window.requestAnimationFrame(tick);
   };
   const stop = () => {
-    window.cancelAnimationFrame(frame);
-    frame = 0;
+    window.cancelAnimationFrame(request);
+    request = 0;
     last = 0;
   };
 
@@ -484,10 +490,11 @@ export function createAngleScene(
     draw();
   });
   sizes.observe(canvas);
+  sizes.observe(frame);
   // Only animate while the hero is on screen.
   const visibility = new IntersectionObserver(([entry]) => {
     if (options.still) return;
-    if (entry.isIntersecting && !frame) frame = window.requestAnimationFrame(tick);
+    if (entry.isIntersecting && !request) request = window.requestAnimationFrame(tick);
     else if (!entry.isIntersecting) stop();
   });
   visibility.observe(canvas);

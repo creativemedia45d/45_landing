@@ -35,8 +35,9 @@ export function Navbar({ darkHero = false }: {
       const y = window.scrollY;
       setScrolled(y > 36);
       if (darkHero) {
+        // Layout height, not the on-screen box: the hero lags behind the scroll as it's covered.
         const hero = document.getElementById("hero");
-        setOverDark(Boolean(hero && hero.getBoundingClientRect().bottom > 40));
+        setOverDark(Boolean(hero && hero.offsetTop + hero.offsetHeight - y > 40));
       }
 
       for (let i = sectionIds.length - 1; i >= 0; i--) {

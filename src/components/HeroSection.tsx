@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Image, { getImageProps } from "next/image";
-import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { motion, useMotionValue, useMotionValueEvent, useScroll } from "framer-motion";
 import { createAngleScene, type AngleScene } from "@/lib/angleScene";
 import { CrosshairMarker } from "./TechnicalOverlay";
 import { useSite } from "./AnimationProvider";
@@ -31,6 +31,7 @@ export function HeroSection() {
   const { prefersReducedMotion } = useSite();
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<AngleScene | null>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const [plain, setPlain] = useState(false);
@@ -40,12 +41,26 @@ export function HeroSection() {
   });
   useMotionValueEvent(scrollYProgress, "change", (v) => sceneRef.current?.setScroll(v));
 
+  // Leaving the hero: it lags and dims while the next section slides over it. This waits until the
+  // foot of the hero is on screen, so on short screens its copy is never covered before it's seen.
+  const { scrollY } = useScroll();
+  const lag = useMotionValue(0);
+  const dim = useMotionValue(0);
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const height = sectionRef.current?.offsetHeight ?? 0;
+    const start = Math.max(0, height - window.innerHeight);
+    const past = Math.min(Math.max(0, y - start), window.innerHeight);
+    lag.set(prefersReducedMotion ? 0 : past * 0.5);
+    dim.set((past / window.innerHeight) * 0.6);
+  });
+
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const frame = frameRef.current;
+    if (!canvas || !frame) return;
     // On a first visit, wait behind the intro splash.
     const splash = !document.documentElement.classList.contains("intro-seen");
-    const scene = createAngleScene(canvas, PHOTOS, {
+    const scene = createAngleScene(canvas, frame, PHOTOS, {
       still: prefersReducedMotion,
       delay: splash ? 1.3 : 0,
     });
@@ -80,7 +95,7 @@ export function HeroSection() {
   });
 
   return (
-    <section
+    <motion.section
       id="hero"
       ref={sectionRef}
       onPointerMove={handlePointerMove}
@@ -88,21 +103,29 @@ export function HeroSection() {
         pointer.current = null;
       }}
       style={{
+        y: lag,
         backgroundImage:
           "radial-gradient(ellipse 46% 52% at 50% 36%, rgba(182, 149, 83, 0.24), transparent 70%), radial-gradient(ellipse 60% 60% at 10% 90%, rgba(72, 87, 109, 0.22), transparent 66%)",
       }}
-      className="relative flex min-h-[max(100svh,55rem)] touch-pan-y flex-col justify-end overflow-hidden bg-[#0E1014] text-[var(--color-ivory)] lg:min-h-[max(100svh,39rem)]"
+      className="relative isolate flex touch-pan-y flex-col justify-end overflow-hidden bg-[#0E1014] text-[var(--color-ivory)] lg:min-h-[max(100svh,30rem)]"
     >
       <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
-      {plain && (
-        <Image
-          src="/images/45 Logo.png"
-          alt=""
-          width={1492}
-          height={708}
-          className="absolute left-1/2 top-[16%] w-[min(80vw,48rem)] -translate-x-1/2 invert hue-rotate-180"
-        />
-      )}
+      {/* The logo is fitted to this box: right below the navbar, with the headline following it. */}
+      <div
+        ref={frameRef}
+        aria-hidden="true"
+        className="pointer-events-none relative mt-[7.5rem] h-[min(51vw,42svh)] lg:absolute lg:inset-x-0 lg:top-[5.5rem] lg:mt-0 lg:h-[min(35vw,calc((100svh-5rem)*0.55))]"
+      >
+        {plain && (
+          <Image
+            src="/images/45 Logo.png"
+            alt=""
+            width={1492}
+            height={708}
+            className="mx-auto h-full w-auto max-w-full object-contain invert hue-rotate-180"
+          />
+        )}
+      </div>
       {/* Keeps the navbar readable while shards fly behind it. */}
       <div
         aria-hidden="true"
@@ -115,12 +138,12 @@ export function HeroSection() {
 
       <motion.div
         {...appear(0.3)}
-        className="pointer-events-none absolute left-6 top-[6.75rem] z-10 md:left-10 lg:left-[max(3.5rem,calc((100%-1440px)/2+3.5rem))] lg:top-[7rem]"
+        className="pointer-events-none absolute left-6 top-[5.25rem] z-10 md:left-10 lg:left-[max(3.5rem,calc((100%-1440px)/2+3.5rem))] lg:top-[6rem]"
       >
         <CrosshairMarker variant="gold" label="Creative Media × Technology Solutions" />
       </motion.div>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pb-10 md:px-10 lg:grid lg:grid-cols-12 lg:items-end lg:gap-10 lg:px-14 lg:pb-14">
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pb-12 pt-6 md:px-10 lg:pt-0 lg:grid lg:grid-cols-12 lg:items-end lg:gap-10 lg:px-14 lg:pb-14">
         <motion.h1
           {...appear(0.4)}
           className="font-display text-[clamp(2.1rem,9.4vw,4.4rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.035em] [word-spacing:0.14em] lg:col-span-8 lg:text-[clamp(2.75rem,4.7vw,5.2rem)]"
@@ -147,6 +170,12 @@ export function HeroSection() {
           </p>
         </motion.div>
       </div>
-    </section>
+
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: dim }}
+        className="pointer-events-none absolute inset-0 z-20 bg-black"
+      />
+    </motion.section>
   );
 }
