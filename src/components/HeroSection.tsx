@@ -1,453 +1,148 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import Image from "next/image";
-import gsap from "gsap";
-import { BrushHighlightStroke, CrosshairMarker } from "./TechnicalOverlay";
+import React, { useEffect, useRef, useState } from "react";
+import Image, { getImageProps } from "next/image";
+import { motion, useMotionValueEvent, useScroll } from "framer-motion";
+import { createAngleScene, type AngleScene } from "@/lib/angleScene";
+import { CrosshairMarker } from "./TechnicalOverlay";
 import { PrimaryCta } from "./PrimaryCta";
 import { useSite } from "./AnimationProvider";
+
+/**
+ * Home hero: "Find the angle".
+ *
+ * A cloud of shards and photographs that only makes sense from one viewpoint,
+ * where it becomes the 45° logo. Moving the pointer knocks the view off its
+ * angle; stillness brings it back. The scene itself is in lib/angleScene.ts.
+ */
+
+/** Photographs drifting in the cloud. None shows an identifiable person. */
+const PHOTOS = [
+  "/images/hero-camera.jpg",
+  "/images/work-creative-02.jpg",
+  "/images/hero-laptop.jpg",
+  "/images/work-creative-03.jpg",
+  "/images/work-tech-02.jpg",
+  "/images/work-creative-01.jpg",
+].map((src) => getImageProps({ src, alt: "", width: 640, height: 640 }).props.src);
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function HeroSection() {
   const { prefersReducedMotion } = useSite();
   const sectionRef = useRef<HTMLElement>(null);
-  const layer1Ref = useRef<HTMLDivElement>(null);
-  const layer2Ref = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneRef = useRef<AngleScene | null>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const [plain, setPlain] = useState(false);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
+  });
+  useMotionValueEvent(scrollYProgress, "change", (v) => sceneRef.current?.setScroll(v));
 
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const ctx = gsap.context(() => {
-      if (prefersReducedMotion) {
-        // Leave clipPath alone: the panels' diagonal shape lives in their inline
-        // style, and clearing it would make them cover the whole hero.
-        gsap.set("[data-hero-line], [data-hero-fade], [data-hero-panel]", {
-          opacity: 1,
-          yPercent: 0,
-          y: 0,
-        });
-        return;
-      }
-
-      const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-
-      tl.fromTo(
-        "[data-hero-grid]",
-        { opacity: 0 },
-        { opacity: 1, duration: 0.65 }
-      )
-        .fromTo(
-          "[data-hero-nav]",
-          { y: -14, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6 },
-          "-=0.45"
-        )
-        .fromTo(
-          "[data-hero-line]",
-          { yPercent: 108, opacity: 0 },
-          { yPercent: 0, opacity: 1, duration: 0.85, stagger: 0.1 },
-          "-=0.35"
-        )
-        .fromTo(
-          "[data-hero-panel='1']",
-          { clipPath: "polygon(66% 0%, 90% 0%, 90% 0%, 66% 0%)", opacity: 0.5 },
-          {
-            clipPath: "polygon(66% 0%, 90% 0%, 60% 100%, 36% 100%)",
-            opacity: 1,
-            duration: 1.0,
-          },
-          "-=0.65"
-        )
-        .fromTo(
-          "[data-hero-panel='2']",
-          { clipPath: "polygon(100% 12%, 100% 12%, 100% 100%, 100% 100%)", opacity: 0.5 },
-          {
-            clipPath: "polygon(100% 12%, 100% 100%, 63% 100%)",
-            opacity: 1,
-            duration: 0.95,
-          },
-          "-=0.72"
-        )
-        .fromTo(
-          "[data-hero-trajectory]",
-          { strokeDashoffset: 2000 },
-          { strokeDashoffset: 0, duration: 1.15, ease: "power3.inOut" },
-          "-=0.65"
-        )
-        .fromTo(
-          "[data-hero-fade]",
-          { y: 16, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.6, stagger: 0.07 },
-          // Start with the headline rather than after the image panels.
-          0.7
-        );
-
-      // Keep the entrance short so the message and buttons are readable quickly.
-      tl.timeScale(1.6);
-    }, section);
-
-    const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
-    let cleanupMouse: (() => void) | undefined;
-
-    if (isDesktop && !prefersReducedMotion) {
-      const q1X = layer1Ref.current
-        ? gsap.quickTo(layer1Ref.current, "x", { duration: 0.9, ease: "power3.out" })
-        : null;
-      const q1Y = layer1Ref.current
-        ? gsap.quickTo(layer1Ref.current, "y", { duration: 0.9, ease: "power3.out" })
-        : null;
-      const q2X = layer2Ref.current
-        ? gsap.quickTo(layer2Ref.current, "x", { duration: 0.95, ease: "power3.out" })
-        : null;
-      const q2Y = layer2Ref.current
-        ? gsap.quickTo(layer2Ref.current, "y", { duration: 0.95, ease: "power3.out" })
-        : null;
-
-      const handleMouseMove = (e: MouseEvent) => {
-        const rect = section.getBoundingClientRect();
-        const nx = (e.clientX - rect.left) / rect.width - 0.5;
-        const ny = (e.clientY - rect.top) / rect.height - 0.5;
-
-        q1X?.(nx * -12);
-        q1Y?.(ny * -8);
-        q2X?.(nx * 16);
-        q2Y?.(ny * 12);
-      };
-
-      section.addEventListener("mousemove", handleMouseMove);
-      cleanupMouse = () => section.removeEventListener("mousemove", handleMouseMove);
-    }
-
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    // On a first visit, wait behind the intro splash.
+    const splash = !document.documentElement.classList.contains("intro-seen");
+    const scene = createAngleScene(canvas, PHOTOS, {
+      still: prefersReducedMotion,
+      delay: splash ? 1.3 : 0,
+    });
+    sceneRef.current = scene;
+    const check = window.requestAnimationFrame(() => setPlain(!scene));
     return () => {
-      ctx.revert();
-      cleanupMouse?.();
+      window.cancelAnimationFrame(check);
+      sceneRef.current = null;
+      scene?.destroy();
     };
   }, [prefersReducedMotion]);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const previous = pointer.current;
+    pointer.current = { x: e.clientX, y: e.clientY };
+    if (!previous) return;
+    sceneRef.current?.nudge(
+      (e.clientX - previous.x) / box.width,
+      (e.clientY - previous.y) / box.height
+    );
+  };
+
+  const appear = (delay: number) => ({
+    initial: { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: {
+      duration: prefersReducedMotion ? 0 : 1,
+      delay: prefersReducedMotion ? 0 : delay,
+      ease: EASE,
+    },
+  });
 
   return (
     <section
       id="hero"
       ref={sectionRef}
-      className="relative lg:min-h-screen overflow-hidden bg-[var(--color-ivory)] paper-grain pt-24 pb-8 sm:pt-24 sm:pb-10 lg:pt-36 lg:pb-20 flex items-center"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={() => {
+        pointer.current = null;
+      }}
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse 46% 52% at 50% 36%, rgba(182, 149, 83, 0.24), transparent 70%), radial-gradient(ellipse 60% 60% at 10% 90%, rgba(72, 87, 109, 0.22), transparent 66%)",
+      }}
+      className="relative flex min-h-[max(calc(100svh-5rem),50rem)] touch-pan-y flex-col justify-end overflow-hidden bg-[#0E1014] text-[var(--color-ivory)] lg:min-h-[max(calc(100svh-5rem),34rem)]"
     >
+      <canvas ref={canvasRef} aria-hidden="true" className="absolute inset-0 h-full w-full" />
+      {plain && (
+        <Image
+          src="/images/45 Logo.png"
+          alt=""
+          width={1492}
+          height={708}
+          className="absolute left-1/2 top-[10%] w-[min(80vw,48rem)] -translate-x-1/2 invert hue-rotate-180"
+        />
+      )}
       <div
-        data-hero-grid
-        className="pointer-events-none absolute inset-0 architectural-grid"
         aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-gradient-to-t from-[#0E1014] via-[#0E1014]/75 to-transparent lg:h-[48%]"
       />
 
-      <div
-        className="pointer-events-none absolute inset-x-6 top-24 bottom-6 border border-[var(--color-charcoal)]/10 hidden lg:block z-20"
-        aria-hidden="true"
+      <motion.div
+        {...appear(0.3)}
+        className="pointer-events-none absolute left-6 top-7 z-10 md:left-10 lg:left-[max(3.5rem,calc((100%-1440px)/2+3.5rem))] lg:top-10"
       >
-        <div className="absolute -top-2.5 left-1/4 h-2 w-[1px] bg-[var(--color-charcoal)]/25" />
-        <div className="absolute -top-2.5 left-1/2 h-3 w-[1px] bg-[var(--color-gold)]/75" />
-        <div className="absolute -top-2.5 left-3/4 h-2 w-[1px] bg-[var(--color-charcoal)]/25" />
-      </div>
+        <CrosshairMarker variant="gold" label="Creative Media × Technology Solutions" />
+      </motion.div>
 
-      <svg
-        data-hero-grid
-        className="pointer-events-none absolute left-[34%] top-[10%] h-[560px] w-[560px] hidden lg:block opacity-45 z-10"
-        viewBox="0 0 560 560"
-        fill="none"
-        aria-hidden="true"
-      >
-        <circle cx="280" cy="280" r="225" stroke="rgba(23,24,27,0.09)" strokeWidth="1" />
-        <circle
-          cx="280"
-          cy="280"
-          r="160"
-          stroke="rgba(23,24,27,0.08)"
-          strokeWidth="1"
-          strokeDasharray="4 6"
-        />
-        <line x1="280" y1="20" x2="280" y2="540" stroke="rgba(23,24,27,0.07)" strokeWidth="1" />
-        <line x1="20" y1="280" x2="540" y2="280" stroke="rgba(23,24,27,0.07)" strokeWidth="1" />
-      </svg>
-
-      <div
-        className="pointer-events-none absolute inset-0 hidden lg:block z-10"
-        aria-hidden="true"
-      >
-        <div
-          data-hero-panel="1"
-          style={{
-            clipPath: "polygon(66% 0%, 90% 0%, 60% 100%, 36% 100%)",
-          }}
-          className="absolute inset-0 overflow-hidden bg-[#14161A]"
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pb-10 md:px-10 lg:grid lg:grid-cols-12 lg:items-end lg:gap-10 lg:px-14 lg:pb-14">
+        <motion.h1
+          {...appear(0.4)}
+          className="font-display text-[clamp(2.1rem,9.4vw,4.4rem)] font-extrabold uppercase leading-[0.94] tracking-[-0.045em] lg:col-span-8 lg:text-[clamp(2.75rem,4.7vw,5.2rem)]"
         >
-          <div ref={layer1Ref} className="relative h-full w-full scale-[1.03]">
-            <div
-              className="absolute inset-y-0 left-[24%] w-[56%] overflow-hidden"
-              style={{
-                maskImage:
-                  "linear-gradient(to right, transparent 0%, black 10%, black 84%, transparent 100%), linear-gradient(to bottom, black 0%, black 88%, transparent 100%)",
-                WebkitMaskImage:
-                  "linear-gradient(to right, transparent 0%, black 10%, black 84%, transparent 100%), linear-gradient(to bottom, black 0%, black 88%, transparent 100%)",
-                maskComposite: "intersect",
-                WebkitMaskComposite: "source-in",
-              }}
-            >
-              <Image
-                src="/images/hero2.png"
-                alt="Creative media studio with color grading monitor, anamorphic cinema lens, and brand typography grids"
-                fill
-                priority
-                sizes="56vw"
-                className="object-cover object-[50%_50%] scale-[1.03] photo-treatment-creative"
-              />
-              <div className="absolute inset-0 bg-[var(--color-creative)]/20 mix-blend-color" />
-            </div>
-
-            <div className="absolute inset-x-0 bottom-0 h-[20%] bg-gradient-to-t from-[#14161A]/65 via-[#14161A]/20 to-transparent" />
-          </div>
-        </div>
-
-        <div
-          data-hero-panel="2"
-          style={{
-            clipPath: "polygon(100% 12%, 100% 100%, 63% 100%)",
-          }}
-          className="absolute inset-0 overflow-hidden bg-[#18202B] z-10"
-        >
-          <div ref={layer2Ref} className="relative h-full w-full scale-[1.03]">
-            <div className="absolute inset-0 bg-gradient-to-br from-[#3A4A60] via-[#222B38] to-[#131820]" />
-            <div
-              className="absolute bottom-0 right-[-2%] w-[44%] h-[82%] overflow-hidden"
-              style={{
-                maskImage:
-                  "linear-gradient(to right, transparent 0%, black 14%, black 100%), linear-gradient(to bottom, transparent 0%, black 14%, black 100%)",
-                WebkitMaskImage:
-                  "linear-gradient(to right, transparent 0%, black 14%, black 100%), linear-gradient(to bottom, transparent 0%, black 14%, black 100%)",
-                maskComposite: "intersect",
-                WebkitMaskComposite: "source-in",
-              }}
-            >
-              <Image
-                src="/images/hero1.png"
-                alt="Minimalist laptop displaying custom analytics and workflow engineering dashboard"
-                fill
-                priority
-                sizes="44vw"
-                className="object-cover object-[54%_45%] scale-[1.03] photo-treatment-tech"
-              />
-              <div className="absolute inset-0 bg-[var(--color-technology)]/26 mix-blend-color" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full z-[5] hidden lg:block"
-        viewBox="0 0 1440 900"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <line
-          data-hero-trajectory
-          x1="252"
-          y1="900"
-          x2="1440"
-          y2="81"
-          stroke="#C8A763"
-          strokeWidth="1.6"
-          strokeDasharray="2000"
-          strokeDashoffset="0"
-        />
-        <circle
-          data-hero-fade
-          cx="676"
-          cy="606"
-          r="9"
-          fill="none"
-          stroke="#C8A763"
-          strokeWidth="1"
-          strokeOpacity="0.5"
-        >
-          <animate
-            attributeName="r"
-            values="5;15;5"
-            dur="3.6s"
-            repeatCount="indefinite"
-          />
-          <animate
-            attributeName="stroke-opacity"
-            values="0.65;0;0.65"
-            dur="3.6s"
-            repeatCount="indefinite"
-          />
-        </circle>
-        <circle
-          data-hero-fade
-          cx="676"
-          cy="606"
-          r="3.5"
-          fill="#F3E5D5"
-          stroke="#C8A763"
-          strokeWidth="1.5"
-        />
-      </svg>
-
-      <div
-        data-hero-fade
-        className="pointer-events-none absolute top-24 left-10 z-20 hidden lg:flex items-center gap-3"
-      >
-        <CrosshairMarker variant="gold" size={14} />
-        <span className="relative inline-block px-3 py-1">
-          <BrushHighlightStroke className="absolute -inset-x-2 -inset-y-1 z-0 h-[calc(100%+8px)] w-[calc(100%+16px)]" />
-          <span className="relative z-10 font-mono text-[14px] font-medium tracking-[0.06em] text-[var(--color-charcoal)]">
-            Creative Media × Technology Solutions
+          <span className="block">It’s all chaos</span>
+          <span className="block">
+            until you find <span className="block whitespace-nowrap text-[var(--color-gold-bright)]">the angle.</span>
           </span>
-        </span>
-      </div>
+        </motion.h1>
 
-      <div
-        data-hero-fade
-        className="pointer-events-none absolute bottom-[12%] right-[6%] z-30 hidden lg:flex items-center gap-3"
-      >
-        <span className="h-[1px] w-8 bg-[var(--color-ivory)]/45" />
-        <span className="font-mono text-[11px] font-medium tracking-[0.08em] text-[var(--color-ivory)]/90 leading-snug">
-          Technology
-          <br />
-          Solutions
-        </span>
-      </div>
-
-      <div
-        data-hero-fade
-        className="pointer-events-none absolute bottom-9 left-10 z-20 hidden lg:flex items-center gap-3"
-      >
-        <CrosshairMarker variant="dark" label="45°" />
-      </div>
-
-      <div className="relative z-30 mx-auto w-full max-w-[1440px] px-6 md:px-10 lg:px-14">
-        <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-6">
-          <div className="lg:col-span-6 relative z-30 pt-2 lg:pt-0">
-            <div data-hero-fade className="mb-4 flex lg:hidden items-center gap-2.5">
-              <CrosshairMarker variant="gold" size={13} />
-              <span className="relative inline-block px-2.5 py-0.5">
-                <BrushHighlightStroke className="absolute -inset-x-1.5 -inset-y-1 z-0 h-[calc(100%+8px)] w-[calc(100%+12px)]" />
-                <span className="relative z-10 font-mono text-[12px] sm:text-[13px] font-medium tracking-[0.05em] text-[var(--color-charcoal)]">
-                  Creative Media × Technology
-                </span>
-              </span>
-            </div>
-
-            <div className="relative">
-              <div
-                data-hero-fade
-                className="pointer-events-none absolute -left-28 sm:-left-40 lg:-left-52 top-2 sm:top-4 lg:top-6 z-0 select-none"
-                aria-hidden="true"
-              >
-                <Image
-                  src="/images/45 Logo.png"
-                  alt=""
-                  width={1492}
-                  height={708}
-                  priority
-                  className="w-[540px] sm:w-[720px] lg:w-[960px] max-w-none h-auto object-contain opacity-[0.07]"
-                />
-              </div>
-
-              <h1 className="relative z-10 font-display font-extrabold uppercase text-[var(--color-charcoal)] tracking-[-0.03em] leading-[1.02] text-[clamp(1.6rem,7vw,2.4rem)] lg:text-[clamp(1.75rem,2.45vw,2.6rem)]">
-                <span className="block overflow-hidden pb-1">
-                  <span data-hero-line className="block text-balance">
-                    VISUALS THAT SPEAK.
-                  </span>
-                </span>
-                <span className="block overflow-hidden pb-1">
-                  <span data-hero-line className="block text-balance">
-                    TECHNOLOGY THAT DELIVERS.
-                  </span>
-                </span>
-              </h1>
-            </div>
-
-            <div data-hero-fade className="relative z-10 mt-5 lg:mt-7 max-w-lg lg:max-w-[25rem] xl:max-w-lg">
-              <p className="font-display text-lg sm:text-xl font-semibold leading-snug text-[var(--color-charcoal)]">
-                We create what people notice and build what businesses need.
-              </p>
-              <p className="mt-2 text-sm sm:text-[15px] leading-relaxed text-[var(--color-charcoal)]/75">
-                From brand identities, visual campaigns and video production to websites, web
-                applications, mobile app development and custom business software, 45° empowers
-                growing businesses and individual content creators with creative and technical
-                solutions to stand out, connect and grow.
-              </p>
-            </div>
-
-            <div data-hero-fade className="mt-6 lg:mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
-              <PrimaryCta />
-            </div>
-          </div>
-
-          <div
-            data-hero-fade
-            className="lg:hidden relative h-[250px] sm:h-[340px] w-full overflow-hidden bg-[var(--color-charcoal)]"
-          >
-            <div
-              style={{
-                clipPath: "polygon(0 0, 56% 0, 44% 100%, 0 100%)",
-              }}
-              className="absolute inset-0 z-10 overflow-hidden bg-[#14161A]"
-            >
-              <div className="relative h-full w-[52%] -translate-x-[6%]">
-                <Image
-                  src="/images/hero2.png"
-                  alt="Creative media studio with color grading monitor, anamorphic cinema lens, and brand typography grids"
-                  fill
-                  priority
-                  sizes="(max-width: 1023px) 55vw, 1px"
-                  className="object-cover object-center scale-[1.06] photo-treatment-creative"
-                />
-              </div>
-              <div className="absolute inset-0 bg-[var(--color-creative)]/22 mix-blend-color" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-charcoal)]/80 via-transparent to-transparent" />
-            </div>
-
-            <div
-              style={{
-                clipPath: "polygon(56% 0, 100% 0, 100% 100%, 44% 100%)",
-              }}
-              className="absolute inset-0 z-10 overflow-hidden bg-[#18202B]"
-            >
-              <div className="ml-auto relative h-full w-[58%] translate-x-[4%]">
-                <Image
-                  src="/images/hero1.png"
-                  alt="Minimalist laptop displaying custom analytics and workflow engineering dashboard"
-                  fill
-                  priority
-                  sizes="(max-width: 1023px) 58vw, 1px"
-                  className="object-cover object-[54%_44%] scale-[1.03] photo-treatment-tech"
-                />
-              </div>
-              <div className="absolute inset-0 bg-[var(--color-technology)]/35 mix-blend-color" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-ink)]/85 via-transparent to-transparent" />
-            </div>
-
-            <svg
-              className="pointer-events-none absolute inset-0 h-full w-full z-20"
-              viewBox="0 0 100 100"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <line
-                x1="56"
-                y1="0"
-                x2="44"
-                y2="100"
-                stroke="#C8A763"
-                strokeWidth="0.6"
-              />
-            </svg>
-
-            <span className="absolute bottom-3 left-3.5 z-30 font-mono text-[10px] tracking-[0.06em] text-[var(--color-ivory)]/90">
-              Creative Media
-            </span>
-            <span className="absolute bottom-3 right-3.5 z-30 font-mono text-[10px] tracking-[0.06em] text-[var(--color-ivory)]/90 text-right">
-              Technology Solutions
-            </span>
-          </div>
-        </div>
+        <motion.div {...appear(0.7)} className="mt-6 lg:col-span-4 lg:mt-0">
+          <p className="mb-3 font-display text-lg font-extrabold uppercase leading-[1.1] tracking-[-0.02em] text-[var(--color-gold-bright)] sm:text-xl">
+            <span className="block">Visuals that speak.</span>
+            <span className="block">Technology that delivers.</span>
+          </p>
+          <p className="font-display text-base font-semibold leading-snug sm:text-lg">
+            We create what people notice and build what businesses need.
+          </p>
+          <p className="mt-2 max-w-lg text-sm leading-relaxed text-[var(--color-ivory)]/80 sm:text-[15px]">
+            From brand identities, visual campaigns and video production to websites, web
+            applications, mobile app development and custom business software, 45° empowers growing
+            businesses and individual content creators with creative and technical solutions to stand
+            out, connect and grow.
+          </p>
+          <PrimaryCta className="mt-6" />
+        </motion.div>
       </div>
     </section>
   );

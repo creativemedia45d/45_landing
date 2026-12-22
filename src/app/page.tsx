@@ -15,7 +15,7 @@ export default function Home() {
       <FaqJsonLd />
       <div className="relative min-h-screen w-full overflow-x-clip">
         <Navbar />
-        <main>
+        <main className="pt-20">
           {/* Each section has one job: positioning → offer → fit → difference → process → answers → enquiry */}
           <HeroSection />
           <ServicesOverview />

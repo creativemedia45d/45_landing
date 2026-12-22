@@ -1,5 +1,5 @@
 /**
- * The About hero's 3D scene, in plain WebGL.
+ * The home hero's 3D scene, in plain WebGL.
  *
  * The logo is cut into shards along 45° lines, and each shard is pushed towards
  * or away from one viewpoint along that viewpoint's own sight lines. From there
@@ -308,7 +308,7 @@ function program(gl: WebGLRenderingContext, vs: string, fs: string) {
   }
   gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
-    console.error("About hero shader failed", gl.getProgramInfoLog(p), gl.getError());
+    console.error("Hero shader failed", gl.getProgramInfoLog(p), gl.getError());
     return null;
   }
   return p;
@@ -417,7 +417,7 @@ export function createAngleScene(
 
     const half = small ? Math.min(w * 0.4, h * 0.3) : Math.min(w * 0.27, h * 0.43);
     const focal = (half * EYE) / LOGO_HALF_WIDTH;
-    const lens = [(2 * focal) / w, (2 * focal) / h, 0, small ? 0.42 : 0.24] as const;
+    const lens = [(2 * focal) / w, (2 * focal) / h, 0, small ? 0.5 : 0.24] as const;
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clearColor(0, 0, 0, 0);

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/site";
 import { AnimationProvider } from "@/components/AnimationProvider";
 import { Navbar } from "@/components/Navbar";
-import { AboutSection } from "@/components/AboutSection";
+import { AboutHero } from "@/components/AboutHero";
 import { AboutDetails } from "@/components/AboutDetails";
 import { Footer } from "@/components/Footer";
 import { InteractiveModals } from "@/components/InteractiveModals";
@@ -18,8 +18,8 @@ export default function AboutPage() {
     <AnimationProvider>
       <div className="relative min-h-screen w-full overflow-x-clip">
         <Navbar />
-        <main className="pt-20">
-          <AboutSection />
+        <main>
+          <AboutHero />
           <AboutDetails />
         </main>
         <Footer />
