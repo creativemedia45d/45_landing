@@ -1,5 +1,6 @@
 import React from "react";
-import { Check } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Check } from "lucide-react";
 import {
   AUDIENCES,
   DIFFERENTIATORS,
@@ -9,6 +10,7 @@ import {
 } from "@/data/homeContent";
 import { CrosshairMarker } from "./TechnicalOverlay";
 import { PrimaryCta } from "./PrimaryCta";
+import { secondaryLinkClass } from "./ctaStyles";
 
 function SectionHeading({
   eyebrow,
@@ -85,30 +87,33 @@ export function ServicesOverview() {
               <p className="font-mono text-xs tracking-[0.08em] text-[#8A6D32]">
                 {group.id === "creative" ? "01" : "02"} / {group.title}
               </p>
-              <h3 className="mt-2 text-balance font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.015em]">
-                {group.intro}
+              <h3 className="mt-2 max-w-md text-balance font-display text-xl sm:text-2xl font-bold uppercase tracking-[-0.015em]">
+                {group.heading}
               </h3>
 
-              <ul className="mt-6 flex-1 divide-y divide-[var(--color-charcoal)]/10">
-                {group.offers.map((offer) => (
-                  <li key={offer.name} className="flex items-start gap-3 py-3">
+              <ul className="mt-7 flex-1 divide-y divide-[var(--color-charcoal)]/10 border-t border-[var(--color-charcoal)]/10">
+                {group.highlights.map((item) => (
+                  <li key={item.name} className="flex items-start gap-3.5 py-5">
                     <Check className="mt-1 h-3.5 w-3.5 flex-shrink-0 text-[var(--color-gold)]" />
                     <div>
-                      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-[15px] font-semibold">
-                        <span>{offer.name}</span>
-                        {offer.comingSoon && (
-                          <span className="inline-block whitespace-nowrap rounded border border-[var(--color-charcoal)]/20 px-1.5 py-0.5 align-middle font-mono text-[10px] font-medium tracking-[0.06em] uppercase text-[var(--color-charcoal)]/60">
-                            Coming soon
-                          </span>
-                        )}
-                      </p>
-                      <p className="mt-0.5 text-sm leading-relaxed text-[var(--color-charcoal)]/70">
-                        {offer.detail}
+                      <p className="text-[15px] sm:text-base font-semibold">{item.name}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-[var(--color-charcoal)]/70">
+                        {item.detail}
                       </p>
                     </div>
                   </li>
                 ))}
               </ul>
+
+              <div className="mt-6 border-t border-[var(--color-charcoal)]/10 pt-6">
+                <Link
+                  href={`/services#${group.slug}`}
+                  className={`${secondaryLinkClass} text-[var(--color-charcoal)] hover:text-[#8A6D32]`}
+                >
+                  <span>{group.exploreLabel}</span>
+                  <ArrowUpRight className="cta-arrow-icon h-4 w-4" />
+                </Link>
+              </div>
             </div>
           ))}
         </div>

@@ -13,11 +13,23 @@ export interface ServiceOffer {
   comingSoon?: boolean;
 }
 
+/** A grouped category shown on the home page overview card. */
+export interface ServiceHighlight {
+  name: string;
+  detail: string;
+}
+
 export interface ServiceGroup {
   id: "creative" | "technology";
   slug: "creative-media" | "technology-solutions";
   title: string;
-  intro: string;
+  /** Card heading on the home page overview. */
+  heading: string;
+  /** Exactly three grouped categories for the home page; the full list lives on /services. */
+  highlights: ServiceHighlight[];
+  /** Label for the card's link to this division on /services. */
+  exploreLabel: string;
+  /** Full catalogue: used for structured data. */
   offers: ServiceOffer[];
 }
 
@@ -26,7 +38,13 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
     id: "creative",
     slug: "creative-media",
     title: "Creative Media",
-    intro: "Visual content that builds your brand and captures attention.",
+    heading: "Creative work that makes your brand stand out.",
+    highlights: [
+      { name: "Branding & Design", detail: "Visual identities and brand creatives." },
+      { name: "Video & Content", detail: "Video editing, promotional films and social content." },
+      { name: "Creative Production", detail: "Creative direction, motion graphics and production." },
+    ],
+    exploreLabel: "Explore Creative Media",
     offers: [
       { name: "Video Editing", detail: "Turning raw footage into polished, engaging final cuts." },
       { name: "Post-production", detail: "Colour grading, sound design, mixing and final delivery." },
@@ -41,7 +59,13 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
     id: "technology",
     slug: "technology-solutions",
     title: "Technology Solutions",
-    intro: "Digital products and software built around your needs.",
+    heading: "Technology that moves your business forward.",
+    highlights: [
+      { name: "Web Development", detail: "Business websites, landing pages and web applications." },
+      { name: "App Development", detail: "Android and iOS app development and publishing." },
+      { name: "Software & Integration", detail: "Custom software, APIs and business automation." },
+    ],
+    exploreLabel: "Explore Technology Solutions",
     offers: [
       { name: "Business Websites", detail: "Professional, responsive company and product websites." },
       { name: "Landing Pages", detail: "Focused pages for launches, campaigns and lead generation." },
