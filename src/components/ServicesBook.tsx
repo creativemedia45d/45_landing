@@ -925,110 +925,176 @@ function Leaf({
   );
 }
 
-/* ───────────────────────────── page rail ───────────────────────────── */
+/* ───────────────────────────── bookmarks ───────────────────────────── */
 
-function PageRail({
+const RIBBONS = {
+  creative: {
+    silk: "linear-gradient(90deg, #8F743D 0%, #C9AA68 22%, #E4CB8E 38%, #B99856 58%, #A3854A 78%, #8C7039 100%)",
+    ink: "text-[var(--color-charcoal)]/75",
+    stitch: "border-[var(--color-charcoal)]/25",
+  },
+  technology: {
+    silk: "linear-gradient(90deg, #111215 0%, #26282D 24%, #3A3C42 40%, #22242A 60%, #191A1E 80%, #101114 100%)",
+    ink: "text-[var(--color-gold-bright)]",
+    stitch: "border-[var(--color-gold)]/45",
+  },
+} as const;
+
+/**
+ * Two silk ribbon bookmarks, one for each chapter, tucked into the book and
+ * hanging from its lower edge. The open chapter's ribbon is drawn out further;
+ * hovering over a ribbon gives it a gentle tug. Click a ribbon, or the name
+ * beside it, to open the book at that chapter.
+ */
+function Bookmarks({
   stops,
   current,
   selected,
-  onJump,
+  onOpen,
+  reduced,
 }: {
   stops: Stop[];
   current: number;
   selected: DivisionId;
-  onJump: (s: number) => void;
+  onOpen: (stop: number) => void;
+  reduced: boolean;
 }) {
-  const groups: { key: string; tab?: ServiceDivision; items: number[] }[] = [];
-  stops.forEach((stop, i) => {
-    const d = divisionOf(stop);
-    const key = d ?? (stop.kind === "end" ? "end" : "front");
-    let g = groups[groups.length - 1];
-    if (!g || g.key !== key) {
-      g = { key, tab: stop.kind === "chapter" ? stop.division : undefined, items: [] };
-      groups.push(g);
-    }
-    g.items.push(i);
-  });
-  const chapterStops = groups.filter((g) => g.tab).map((g) => g.items[0]);
-  const reading = divisionOf(stops[current]);
+  const chapters = stops.flatMap((s, i) => (s.kind === "chapter" ? [{ division: s.division, start: i }] : []));
+  const stop = stops[current];
+  const reading = divisionOf(stop);
+  const wide = useIsWide();
+  const [hovered, setHovered] = useState<DivisionId | null>(null);
+  const [tugged, setTugged] = useState<DivisionId | null>(null);
+
+  // Ribbon geometry: a fixed length, partly tucked behind the book.
+  const g = wide ? { width: 44, length: 210, tuck: 64, rest: -44, open: 0, hover: 12 } : { width: 30, length: 168, tuck: 52, rest: -36, open: 0, hover: 10 };
+  const spring = reduced ? { duration: 0 } : { type: "spring" as const, stiffness: 240, damping: 17, mass: 0.9 };
 
   return (
-    <div className="flex items-start gap-2 sm:gap-3">
-      {groups.map((g) => (
-        <div key={g.key} className="min-w-0" style={{ flex: `${g.items.length} 1 0%` }}>
-          <div className="flex h-7 items-center gap-[3px]">
-            {g.items.map((i) => {
-              const at = i === current;
-              const read = i < current;
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => onJump(i)}
-                  aria-label={`Go to ${stopTitle(stops[i])}`}
-                  aria-current={at ? "page" : undefined}
-                  className="group/tick relative flex h-full flex-1 items-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)]"
-                >
-                  <span
-                    className={`block w-full rounded-full transition-all duration-300 ${
-                      at
-                        ? "h-[5px] bg-[var(--color-gold)]"
-                        : read
-                          ? "h-[3px] bg-[var(--color-charcoal)]/45 group-hover/tick:bg-[var(--color-charcoal)]"
-                          : "h-[3px] bg-[var(--color-charcoal)]/15 group-hover/tick:bg-[var(--color-charcoal)]/50"
-                    }`}
-                  />
-                  <span className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-1.5 hidden -translate-x-1/2 whitespace-nowrap rounded-[3px] bg-[var(--color-charcoal)] px-2 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-[var(--color-ivory)] opacity-0 transition-opacity group-hover/tick:opacity-100 [@media(hover:hover)]:block">
-                    {stopTitle(stops[i])}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-1 truncate">
-            {g.tab ? (
-              <button
-                type="button"
-                role="tab"
-                id={`tab-${g.tab.id}`}
-                aria-selected={selected === g.tab.id}
-                aria-controls="services-book"
-                tabIndex={selected === g.tab.id ? 0 : -1}
-                onClick={() => onJump(g.items[0])}
-                onKeyDown={(e) => {
-                  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-                  e.preventDefault();
-                  const other = chapterStops.find((s) => s !== g.items[0]);
-                  if (other === undefined) return;
-                  onJump(other);
-                  const d = divisionOf(stops[other]);
-                  if (d) document.getElementById(`tab-${d}`)?.focus();
-                }}
-                className={`flex max-w-full items-baseline gap-1.5 truncate py-1 text-left transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)] ${
-                  reading === g.tab.id ? "text-[var(--color-charcoal)]" : "text-[var(--color-charcoal)]/45 hover:text-[var(--color-charcoal)]/80"
-                }`}
-              >
-                <span className="font-mono text-[10px] tracking-[0.12em] text-[#8A6D32]">{g.tab.index}</span>
-                <span className="truncate font-display text-[11px] font-bold uppercase tracking-[0.04em] sm:text-[12px]">
-                  <span className="sm:hidden">{g.tab.label.split(" ")[0]}</span>
-                  <span className="hidden sm:inline">{g.tab.label}</span>
+    <div
+      role="tablist"
+      aria-label="Chapter bookmarks"
+      className="relative z-0 flex justify-center gap-2 sm:gap-5"
+      style={{ minHeight: g.length - g.tuck + g.hover + 6 }}
+    >
+      {chapters.map(({ division, start }, k) => {
+        const open = reading === division.id;
+        const left = k === 0;
+        const ribbon = RIBBONS[division.id === CREATIVE ? "creative" : "technology"];
+        const count = division.services.length;
+        const at = open && stop.kind === "service" ? stop.index + 1 : 0;
+        const status = open ? (at ? `Reading ${pad2(at)} of ${pad2(count)}` : "Now open") : `Explore ${pad2(count)} services`;
+        const shortStatus = open ? (at ? `${pad2(at)} / ${pad2(count)}` : "Open") : "Explore";
+        const y = (open ? g.open : g.rest) + (hovered === division.id ? g.hover : 0) + (tugged === division.id ? 14 : 0);
+
+        const caption = (
+          <span className={`flex min-w-0 flex-col pt-3 sm:pt-5 ${left ? "items-end text-right" : "items-start text-left"}`}>
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8A6D32]">Chapter {division.index}</span>
+            <span
+              className={`mt-1.5 font-display text-[13px] font-extrabold uppercase leading-[1.02] tracking-[-0.01em] transition-colors duration-500 min-[360px]:text-[15px] sm:mt-2 sm:text-[clamp(1.1rem,2.1vw,1.9rem)] sm:tracking-[-0.02em] ${
+                open ? "text-[var(--color-charcoal)]" : "text-[var(--color-charcoal)]/45 group-hover:text-[var(--color-charcoal)]"
+              }`}
+            >
+              {division.label.split(" ").map((word, w) => (
+                <span key={word} className="block sm:inline">
+                  {w > 0 && <span className="hidden sm:inline"> </span>}
+                  {word}
                 </span>
-              </button>
-            ) : (
-              <span className="block truncate py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-charcoal)]/40">
-                {g.key === "end" ? (
-                  "End"
-                ) : (
-                  <>
-                    <span className="sm:hidden">Start</span>
-                    <span className="hidden sm:inline">Cover · Contents</span>
-                  </>
-                )}
+              ))}
+            </span>
+            <span
+              className={`mt-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-300 sm:mt-2.5 ${
+                open ? "text-[var(--color-charcoal)]/60" : "text-[var(--color-charcoal)]/45 group-hover:text-[#8A6D32]"
+              } ${left ? "flex-row-reverse" : ""}`}
+            >
+              {!open && (
+                <ArrowRight aria-hidden="true" className={`h-3 w-3 flex-shrink-0 ${left ? "rotate-180" : ""}`} strokeWidth={2} />
+              )}
+              <span className="sm:hidden">{shortStatus}</span>
+              <span className="hidden sm:inline">{status}</span>
+            </span>
+          </span>
+        );
+
+        const silk = (
+          <span aria-hidden="true" className="relative flex-shrink-0 self-start" style={{ width: g.width, height: g.length - g.tuck }}>
+            <motion.span
+              className="absolute left-0 block"
+              style={{ top: -g.tuck, width: g.width, height: g.length, transformOrigin: "50% 0%" }}
+              initial={false}
+              animate={{ y, rotate: hovered === division.id && !reduced ? (left ? 1.2 : -1.2) : 0 }}
+              transition={spring}
+            >
+              <span
+                className="absolute inset-0 block"
+                style={{ filter: "drop-shadow(0 10px 10px rgba(23,24,27,0.22))" }}
+              >
+                <span
+                  className="absolute inset-0 block"
+                  style={{ background: ribbon.silk, clipPath: `polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - ${Math.round(g.width * 0.5)}px), 0 100%)` }}
+                >
+                  {/* Stitched edges */}
+                  <span className={`absolute inset-y-0 left-[4px] border-l border-dashed ${ribbon.stitch}`} />
+                  <span className={`absolute inset-y-0 right-[4px] border-r border-dashed ${ribbon.stitch}`} />
+                  {/* Where it leaves the book */}
+                  <span className="absolute inset-x-0 block h-10 bg-gradient-to-b from-black/45 to-transparent" style={{ top: g.tuck - 4 }} />
+                  {/* Chapter number, woven near the tail */}
+                  <span
+                    className={`absolute inset-x-0 flex flex-col items-center gap-1.5 font-mono font-semibold ${ribbon.ink}`}
+                    style={{ bottom: Math.round(g.width * 0.5) + (wide ? 14 : 10) }}
+                  >
+                    <span className={wide ? "text-[11px] tracking-[0.06em]" : "text-[9px]"}>{division.index}</span>
+                    <span className={`block h-px bg-current opacity-60 ${wide ? "w-3" : "w-2"}`} />
+                  </span>
+                </span>
               </span>
+            </motion.span>
+          </span>
+        );
+
+        return (
+          <button
+            key={division.id}
+            type="button"
+            role="tab"
+            id={`tab-${division.id}`}
+            aria-selected={selected === division.id}
+            aria-controls="services-book"
+            aria-label={`${division.label} bookmark, chapter ${division.index}. ${status}`}
+            tabIndex={selected === division.id ? 0 : -1}
+            onClick={() => {
+              setTugged(division.id);
+              window.setTimeout(() => setTugged((t) => (t === division.id ? null : t)), 220);
+              onOpen(start);
+            }}
+            onMouseEnter={() => setHovered(division.id)}
+            onMouseLeave={() => setHovered((h) => (h === division.id ? null : h))}
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+              e.preventDefault();
+              const other = chapters[left ? 1 : 0];
+              if (!other) return;
+              onOpen(other.start);
+              document.getElementById(`tab-${other.division.id}`)?.focus();
+            }}
+            className={`group flex min-w-0 flex-1 items-start gap-2.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-gold)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-ivory)] sm:gap-5 lg:gap-6 ${
+              left ? "justify-end" : "justify-start"
+            }`}
+          >
+            {left ? (
+              <>
+                {caption}
+                {silk}
+              </>
+            ) : (
+              <>
+                {silk}
+                {caption}
+              </>
             )}
-          </div>
-        </div>
-      ))}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -1184,6 +1250,18 @@ export function ServicesBook({
   const near = (s: number) => Math.abs(s - current) <= 1 || (from !== null && Math.abs(s - from) <= 1);
   const folioOf = (s: number) => (single ? s : Math.max(1, 2 * s - 1));
   const jump = (s: number) => goTo(s);
+  const openChapter = (s: number) => {
+    const book = document.getElementById("services-book");
+    const top = book?.getBoundingClientRect().top ?? 0;
+    if (top >= 72 || reduced) {
+      if (top < 72) window.scrollBy({ top: top - 96 });
+      goTo(s);
+      return;
+    }
+    // Bring the book into view first, so the pages can be seen turning.
+    window.scrollBy({ top: top - 96, behavior: "smooth" });
+    window.setTimeout(() => goTo(s), 450);
+  };
   const toContents = () => goTo(1);
 
   const renderPage = (s: number, side: Side, live: boolean): React.ReactNode => {
@@ -1295,10 +1373,10 @@ export function ServicesBook({
         </div>
         <p className="max-w-md text-sm text-[var(--color-charcoal)]/60 md:text-right">
           <span className="[@media(hover:hover)]:hidden">
-            Two chapters, {serviceCount} services. Tap a folded corner or swipe to turn the page.
+            Two chapters, {serviceCount} services. Tap a folded corner or swipe to turn the page, or pull a bookmark below.
           </span>
           <span className="hidden [@media(hover:hover)]:inline">
-            Two chapters, {serviceCount} services. Click a folded corner to turn the page, or jump from the contents.
+            Two chapters, {serviceCount} services. Click a folded corner to turn the page, or pull a bookmark below.
           </span>
         </p>
       </div>
@@ -1309,7 +1387,7 @@ export function ServicesBook({
         role="region"
         aria-label="The 45° Services Book"
         aria-roledescription="book"
-        className="relative mx-auto w-full max-w-[1200px] touch-pan-y [clip-path:inset(-80px_-80px_-80px_0)] md:[clip-path:none]"
+        className="relative z-10 mx-auto w-full max-w-[1200px] touch-pan-y [clip-path:inset(-80px_-80px_-80px_0)] md:[clip-path:none]"
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
       >
@@ -1375,37 +1453,50 @@ export function ServicesBook({
       </div>
 
       {/* Navigation */}
-      <nav aria-label="Book navigation" className="mx-auto mt-8 max-w-[1200px] sm:mt-10">
-        <div className="flex items-center justify-between gap-4 border-t border-[var(--color-charcoal)]/15 pt-4">
+      <nav aria-label="Book navigation" className="mx-auto max-w-[1200px]">
+        <Bookmarks stops={stops} current={current} selected={selected} onOpen={openChapter} reduced={reduced} />
+
+        <div className="mt-4 flex items-center justify-between gap-4 sm:mt-6">
           <button
             type="button"
             onClick={prev}
             disabled={!prevLabel}
             aria-label={`Previous: ${prevLabel ?? "none"}`}
-            className="group flex min-w-0 flex-1 items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-charcoal)] transition-opacity disabled:pointer-events-none disabled:opacity-25 cursor-pointer sm:text-[11px]"
+            className="group flex min-w-0 flex-1 items-center gap-2 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-charcoal)] transition-opacity disabled:pointer-events-none disabled:opacity-25 cursor-pointer sm:text-[11px]"
           >
             <ArrowLeft className="h-3.5 w-3.5 flex-shrink-0 transition-transform group-hover:-translate-x-0.5" strokeWidth={2} />
-            <span className="hidden truncate sm:inline">{prevLabel ?? "Previous"}</span>
+            <span className="truncate">
+              <span className="sm:hidden">Back</span>
+              <span className="hidden sm:inline">{prevLabel ?? "Previous"}</span>
+            </span>
           </button>
-          <p
-            className="flex-shrink-0 text-center font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-charcoal)]/55 sm:text-[11px]"
-            aria-live="polite"
-          >
-            {locationText}
-          </p>
+          <div className="flex flex-shrink-0 flex-col items-center gap-1 text-center">
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-charcoal)]/55 sm:text-[11px]" aria-live="polite">
+              {locationText}
+            </p>
+            {current !== 1 && (
+              <button
+                type="button"
+                onClick={() => goTo(1)}
+                className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8A6D32] underline decoration-[var(--color-gold)]/50 underline-offset-4 transition-colors hover:text-[var(--color-charcoal)] cursor-pointer"
+              >
+                Contents
+              </button>
+            )}
+          </div>
           <button
             type="button"
             onClick={next}
             disabled={!nextLabel}
             aria-label={`Next: ${nextLabel ?? "none"}`}
-            className="group flex min-w-0 flex-1 items-center justify-end gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-charcoal)] transition-opacity disabled:pointer-events-none disabled:opacity-25 cursor-pointer sm:text-[11px]"
+            className="group flex min-w-0 flex-1 items-center justify-end gap-2 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--color-charcoal)] transition-opacity disabled:pointer-events-none disabled:opacity-25 cursor-pointer sm:text-[11px]"
           >
-            <span className="hidden truncate sm:inline">{nextLabel ?? "Next"}</span>
+            <span className="truncate">
+              <span className="sm:hidden">Next</span>
+              <span className="hidden sm:inline">{nextLabel ?? "Next"}</span>
+            </span>
             <ArrowRight className="h-3.5 w-3.5 flex-shrink-0 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
           </button>
-        </div>
-        <div role="tablist" aria-label="Service divisions" className="mt-4">
-          <PageRail stops={stops} current={current} selected={selected} onJump={jump} />
         </div>
       </nav>
     </div>
