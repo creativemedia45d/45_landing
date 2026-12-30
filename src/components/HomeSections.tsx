@@ -170,7 +170,7 @@ export function WhyChooseSection() {
           tone="dark"
           eyebrow="Why 45°"
           title="Why work with one studio"
-          intro="Most businesses hire a video agency and a web agency separately, then spend time keeping them aligned. We remove that gap."
+          intro="Most businesses hire a creative studio and a software agency separately, then spend time keeping them aligned. We remove that gap."
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

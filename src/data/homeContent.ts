@@ -42,7 +42,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
     highlights: [
       { name: "Branding & Design", detail: "Visual identities and brand creatives." },
       { name: "Video & Content", detail: "Video editing, promotional films and social content." },
-      { name: "Creative Production", detail: "Creative direction, motion graphics and production." },
+      { name: "Campaigns", detail: "Concepts, creative direction and content for launches and promotions." },
     ],
     exploreLabel: "Explore Creative Media",
     offers: [
@@ -94,8 +94,8 @@ export const AUDIENCES: Audience[] = [
   },
   {
     title: "Small & growing businesses",
-    need: "You need a professional website and regular video content without managing several suppliers.",
-    fit: "Business websites · Video editing · Social content",
+    need: "You run on spreadsheets and email and need software that fits, plus creative media that stands out.",
+    fit: "Business software · Websites · Video editing",
   },
   {
     title: "Marketing & brand teams",
@@ -103,9 +103,9 @@ export const AUDIENCES: Audience[] = [
     fit: "Post-production · Short-form content · Landing pages",
   },
   {
-    title: "Operations teams",
-    need: "Your team runs on spreadsheets and email and needs a tool built around its real workflow.",
-    fit: "Custom web applications · Business software · Integrations",
+    title: "Influencers",
+    need: "You post often and need sharp editing, a consistent look and a website that is truly yours.",
+    fit: "Short-form content · Video editing · Websites",
   },
 ];
 
@@ -147,13 +147,13 @@ export const ENGAGEMENT_MODELS: EngagementModel[] = [
   },
   {
     name: "Phased build",
-    bestFor: "Web applications and business software",
-    howItWorks: "Delivered in stages, so you can review working software at each step.",
+    bestFor: "Web applications, business software and marketing campaigns",
+    howItWorks: "Delivered in stages, so you can review real progress at each step.",
   },
   {
-    name: "Ongoing support",
+    name: "Monthly plan",
     bestFor: "Regular content, updates and maintenance",
-    howItWorks: "A monthly arrangement for continuing edits, content and site care.",
+    howItWorks: "We stay on as your team, keeping your content fresh and your website or software up to date.",
   },
 ];
 
