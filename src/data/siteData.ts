@@ -358,48 +358,36 @@ export const INTERSECTION_TRACKS: IntersectionTrack[] = [
 export const FAQ_ITEMS: FaqItem[] = [
   {
     index: "01",
-    question: "What exactly can we hire 45° for?",
-    answer:
-      "Creative Media: video editing, post-production (colour grading, sound design and mixing), brand and product films, and short-form social content. Technology Solutions: business websites, landing pages, custom web applications, business software and integrations. On-location video shoots and motion graphics/VFX are coming soon.",
-  },
-  {
-    index: "02",
     question: "Can we hire you for only video or only software?",
     answer:
       "Yes. Many clients work with us for just one of them. Combining both is optional; it helps most when your video and your website or product need to tell the same story.",
   },
   {
-    index: "03",
-    question: "How long does a project take?",
-    answer:
-      "It depends on the scope. As a guide, an edit or a short-form content package usually takes 1–4 weeks, a website 4–12 weeks, and custom software is delivered in phases over several months. Your proposal confirms the timeline before work starts.",
-  },
-  {
-    index: "04",
+    index: "02",
     question: "How is pricing worked out?",
     answer:
       "Every project is quoted individually. The price depends on what needs to be made, how many versions or pages, footage length or software complexity, integrations and your deadline. You receive a written proposal with scope, timeline and price before anything begins.",
   },
   {
-    index: "05",
+    index: "03",
     question: "Who owns the final files and code?",
     answer:
       "Ownership and hand-over are agreed in writing in your proposal, so you know in advance exactly which final files, project files and source code you will receive.",
   },
   {
-    index: "06",
+    index: "04",
     question: "How many revisions are included?",
     answer:
       "Each proposal states the number of revision rounds included. You also review the plan at the Shape stage and work-in-progress during Create, so changes happen early, when they are easiest to make.",
   },
   {
-    index: "07",
+    index: "05",
     question: "Do you offer support after launch?",
     answer:
       "Yes. We can stay on for website updates, maintenance and regular content through an ongoing support arrangement, agreed separately from the main project.",
   },
   {
-    index: "08",
+    index: "06",
     question: "What should we prepare before getting in touch?",
     answer:
       "A short note is enough: what you want to make, your main goal, your timeline and a rough budget if you have one. If your plan is still rough, our first step is helping you shape it.",

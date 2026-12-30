@@ -40,7 +40,7 @@ export function FaqSection() {
             </h2>
 
             <p className="mt-6 max-w-sm text-sm sm:text-base leading-relaxed text-[var(--color-ink)]/82">
-              Straight answers about services, timelines, pricing, ownership and support.
+              Straight answers about services, pricing, ownership and support.
             </p>
 
             <div className="mt-8 border-t border-[var(--color-charcoal)]/15 pt-6 max-w-sm">

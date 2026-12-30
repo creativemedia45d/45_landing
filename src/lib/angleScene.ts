@@ -317,6 +317,9 @@ function program(gl: WebGLRenderingContext, vs: string, fs: string) {
   return p;
 }
 
+/** Seconds into the arrival at which the logo reads as settled. */
+const SETTLED_AT = 3.4;
+
 export interface AngleScene {
   /** Knocks the view off its angle; it always finds its way back. */
   nudge: (dx: number, dy: number) => void;
@@ -331,7 +334,12 @@ export function createAngleScene(
   /** Box within the canvas that the resolved logo should fill. */
   frame: HTMLElement,
   photos: string[],
-  options: { still: boolean; delay: number }
+  options: {
+    still: boolean;
+    delay: number;
+    /** Called once, when the shards have settled into the logo. */
+    onSettled: () => void;
+  }
 ): AngleScene | null {
   const gl = canvas.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
@@ -409,6 +417,7 @@ export function createAngleScene(
   let pitchSpeed = 0;
   let scroll = 0;
   let age = options.still ? 100 : -options.delay;
+  let announced = false;
 
   const draw = () => {
     const w = canvas.clientWidth;
@@ -477,6 +486,10 @@ export function createAngleScene(
     yaw += yawSpeed * dt;
     pitch += pitchSpeed * dt;
     draw();
+    if (!announced && age >= SETTLED_AT) {
+      announced = true;
+      options.onSettled();
+    }
     request = window.requestAnimationFrame(tick);
   };
   const stop = () => {

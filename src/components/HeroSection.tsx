@@ -35,11 +35,17 @@ export function HeroSection() {
   const sceneRef = useRef<AngleScene | null>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const [plain, setPlain] = useState(false);
+  // The copy waits for the logo to come together.
+  const [showCopy, setShowCopy] = useState(false);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
   });
-  useMotionValueEvent(scrollYProgress, "change", (v) => sceneRef.current?.setScroll(v));
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    sceneRef.current?.setScroll(v);
+    // Someone scrolling early is looking for the copy, so don't keep them waiting.
+    if (v > 0) setShowCopy(true);
+  });
 
   // Leaving the hero: it lags and dims while the next section slides over it. This waits until the
   // foot of the hero is on screen, so on short screens its copy is never covered before it's seen.
@@ -63,9 +69,13 @@ export function HeroSection() {
     const scene = createAngleScene(canvas, frame, PHOTOS, {
       still: prefersReducedMotion,
       delay: splash ? 1.3 : 0,
+      onSettled: () => setShowCopy(true),
     });
     sceneRef.current = scene;
-    const check = window.requestAnimationFrame(() => setPlain(!scene));
+    const check = window.requestAnimationFrame(() => {
+      setPlain(!scene);
+      if (!scene || prefersReducedMotion) setShowCopy(true);
+    });
     return () => {
       window.cancelAnimationFrame(check);
       sceneRef.current = null;
@@ -86,7 +96,7 @@ export function HeroSection() {
 
   const appear = (delay: number) => ({
     initial: { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
+    animate: showCopy ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
     transition: {
       duration: prefersReducedMotion ? 0 : 1,
       delay: prefersReducedMotion ? 0 : delay,
@@ -137,7 +147,7 @@ export function HeroSection() {
       />
 
       <motion.div
-        {...appear(0.3)}
+        {...appear(0)}
         className="pointer-events-none absolute left-6 top-[5.25rem] z-10 md:left-10 lg:left-[max(3.5rem,calc((100%-1440px)/2+3.5rem))] lg:top-[6rem]"
       >
         <CrosshairMarker variant="gold" label="Creative Media × Technology Solutions" />
@@ -145,16 +155,16 @@ export function HeroSection() {
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pb-12 pt-6 md:px-10 lg:pt-0 lg:grid lg:grid-cols-12 lg:items-end lg:gap-10 lg:px-14 lg:pb-14">
         <motion.h1
-          {...appear(0.4)}
+          {...appear(0.1)}
           className="font-display text-[clamp(2.1rem,9.4vw,4.4rem)] font-extrabold uppercase leading-[0.98] tracking-[-0.035em] [word-spacing:0.14em] lg:col-span-8 lg:text-[clamp(2.75rem,4.7vw,5.2rem)]"
         >
           <span className="block">It’s all chaos</span>
           <span className="block">
-            until you find <span className="block whitespace-nowrap text-[var(--color-gold-bright)]">the right angle.</span>
+            until you find <span className="block whitespace-nowrap text-[var(--color-gold-bright)]">the right angle!</span>
           </span>
         </motion.h1>
 
-        <motion.div {...appear(0.7)} className="mt-6 lg:col-span-4 lg:mt-0">
+        <motion.div {...appear(0.4)} className="mt-6 lg:col-span-4 lg:mt-0">
           <p className="mb-3 font-display text-lg font-extrabold uppercase leading-[1.1] tracking-[-0.02em] text-[var(--color-gold-bright)] sm:text-xl">
             <span className="block">Visuals that speak.</span>
             <span className="block">Technology that delivers.</span>
